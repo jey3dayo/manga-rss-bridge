@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up mise tools
-        uses: jdx/mise-action@v5.2.4
+        uses: jdx/mise-action@v5.4.0
         with:
           version: "2026.10.1"
           install_args: "node@${{ matrix.node }} pnpm@12.16.1"
@@ -38,11 +38,13 @@ jobs:
           test "$(mise exec -- pnpm --version)" = "12.16.1"
 
       - name: Install gh-actions-lock
+        if: ${{ strategy.job-index == 0 }}
         run: mise install gh-actions-lock
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Verify actions.lock
+        if: ${{ strategy.job-index == 0 }}
         run: mise run actions-lock:verify
 
       - name: Install dependencies

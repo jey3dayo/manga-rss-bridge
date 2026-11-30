@@ -51,17 +51,12 @@ const parseItems = Result.fn({
   catch: toError,
 });
 
-export const ganganOnlineProvider = createProvider(PROVIDERS.ganganOnline, async (titleId) =>
-  Result.pipe(
-    Result.try({
-      try: () => {
-        const encodedTitleId = encodeURIComponent(titleId);
-        return {
-          encodedTitleId,
-          link: `${PROVIDERS.ganganOnline.baseUrl}/title/${encodedTitleId}`,
-        };
-      },
-      catch: toError,
+export const ganganOnlineProvider = createProvider(PROVIDERS.ganganOnline, async (titleId) => {
+  const encodedTitleId = encodeURIComponent(titleId);
+  return Result.pipe(
+    Result.succeed({
+      encodedTitleId,
+      link: `${PROVIDERS.ganganOnline.baseUrl}/title/${encodedTitleId}`,
     }),
     Result.bind('title', ({ link, encodedTitleId }) => fetchTitle(link, encodedTitleId)),
     Result.bind('items', ({ title, link }) => parseItems(title, link)),
@@ -71,5 +66,5 @@ export const ganganOnlineProvider = createProvider(PROVIDERS.ganganOnline, async
       description: [title.author, title.description ?? ''].filter(Boolean).join('\n'),
       items,
     })),
-  ),
-);
+  );
+});

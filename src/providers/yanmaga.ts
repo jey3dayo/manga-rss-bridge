@@ -50,11 +50,8 @@ const parseEpisodeItems = Result.fn({
 
 export const yanmagaProvider = createProvider(PROVIDERS.yanmaga, async (identifier) =>
   Result.pipe(
-    Result.try({
-      try: () => ({
-        link: `${PROVIDERS.yanmaga.baseUrl}/comics/${encodeURIComponent(identifier)}?sort=older`,
-      }),
-      catch: toError,
+    Result.succeed({
+      link: `${PROVIDERS.yanmaga.baseUrl}/comics/${encodeURIComponent(identifier)}?sort=older`,
     }),
     Result.bind('html', ({ link }) => fetchText(link)),
     Result.bind('items', ({ html, link }) => parseEpisodeItems(html, link)),

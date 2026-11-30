@@ -33,17 +33,12 @@ const parseItems = Result.fn({
   catch: toError,
 });
 
-export const kadocomiProvider = createProvider(PROVIDERS.kadocomi, async (workCode) =>
-  Result.pipe(
-    Result.try({
-      try: () => {
-        const encodedWorkCode = encodeURIComponent(workCode);
-        return {
-          apiUrl: `${PROVIDERS.kadocomi.baseUrl}/api/contents/details/work?workCode=${encodedWorkCode}`,
-          workUrl: `${PROVIDERS.kadocomi.baseUrl}/detail/${encodedWorkCode}`,
-        };
-      },
-      catch: toError,
+export const kadocomiProvider = createProvider(PROVIDERS.kadocomi, async (workCode) => {
+  const encodedWorkCode = encodeURIComponent(workCode);
+  return Result.pipe(
+    Result.succeed({
+      apiUrl: `${PROVIDERS.kadocomi.baseUrl}/api/contents/details/work?workCode=${encodedWorkCode}`,
+      workUrl: `${PROVIDERS.kadocomi.baseUrl}/detail/${encodedWorkCode}`,
     }),
     Result.bind('data', ({ apiUrl }) => fetchJson(apiUrl, kadocomiWorkResponseSchema)),
     Result.bind('items', ({ data, workUrl }) => parseItems(data, workUrl)),
@@ -53,5 +48,5 @@ export const kadocomiProvider = createProvider(PROVIDERS.kadocomi, async (workCo
       description: data.work?.catchphrase ?? data.work?.description ?? '',
       items,
     })),
-  ),
-);
+  );
+});

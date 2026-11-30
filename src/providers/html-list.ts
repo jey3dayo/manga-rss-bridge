@@ -77,7 +77,7 @@ const parseItems = Result.fn({
 export const createHtmlListProvider = (options: HtmlListProviderOptions): Provider =>
   createProvider(options, async (identifier) =>
     Result.pipe(
-      Result.try({ try: () => ({ link: options.url(identifier) }), catch: toError }),
+      Result.succeed({ link: options.url(identifier) }),
       Result.bind('html', ({ link }) => fetchText(link, options.init)),
       Result.bind('items', ({ html, link }) => parseItems(html, link, options)),
       Result.map(({ html, link, items }) => ({

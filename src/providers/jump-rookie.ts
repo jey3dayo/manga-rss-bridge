@@ -43,11 +43,8 @@ const parseItems = Result.fn({
 
 export const jumpRookieProvider = createProvider(PROVIDERS.jumpRookie, async (seriesId) =>
   Result.pipe(
-    Result.try({
-      try: () => ({
-        link: `${PROVIDERS.jumpRookie.baseUrl}/series/${encodeURIComponent(seriesId)}`,
-      }),
-      catch: toError,
+    Result.succeed({
+      link: `${PROVIDERS.jumpRookie.baseUrl}/series/${encodeURIComponent(seriesId)}`,
     }),
     Result.bind('html', ({ link }) => fetchText(link)),
     Result.bind('items', ({ html, link }) => parseItems(html, link, seriesId)),

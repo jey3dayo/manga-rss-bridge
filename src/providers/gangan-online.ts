@@ -17,16 +17,24 @@ const fetchTitle = (pageUrl: string, encodedTitleId: string): ResultAsync<Gangan
     fetchText(pageUrl),
     Result.andThen((html) => parseNextData(ganganNextDataSchema, html, 'gangan-online')),
     Result.andThen(async (nextData) => {
-      if (nextData.buildId) {
-        const dataUrl = `${PROVIDERS.ganganOnline.baseUrl}/_next/data/${nextData.buildId}/title/${encodedTitleId}.json`;
-        return Result.pipe(
-          fetchJson(dataUrl, ganganTitleDataSchema),
-          Result.map((data) => data.pageProps.data.default),
-        );
-      }
-      return Result.pipe(
+      const embedded = Result.pipe(
         parseSchema(ganganEmbeddedTitleSchema, nextData),
         Result.map((data) => data.props.pageProps.data.default),
+      );
+      if (!nextData.buildId) return embedded;
+      if (
+        Result.isSuccess(embedded) &&
+        embedded.value.chapters?.some(
+          ({ id, mainText }) => String(id ?? '').trim() !== '' && !isNextUpdateNotice(mainText),
+        )
+      ) {
+        return embedded;
+      }
+
+      const dataUrl = `${PROVIDERS.ganganOnline.baseUrl}/_next/data/${nextData.buildId}/title/${encodedTitleId}.json`;
+      return Result.pipe(
+        fetchJson(dataUrl, ganganTitleDataSchema),
+        Result.map((data) => data.pageProps.data.default),
       );
     }),
   );

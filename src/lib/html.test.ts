@@ -10,9 +10,9 @@ describe('stripTags', () => {
 
 describe('extractMetaContent', () => {
   it('trims surrounding whitespace in the content value', () => {
-    expect(extractMetaContent('<meta name="description" content="  夜空の旅  " />', 'description')).toBe(
-      '夜空の旅',
-    );
+    expect(
+      extractMetaContent('<meta name="description" content="  夜空の旅  " />', 'description'),
+    ).toBe('夜空の旅');
   });
 
   it('escapes every special character in the key', () => {

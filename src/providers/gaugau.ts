@@ -13,8 +13,10 @@ import { Result, toError } from '../lib/result.ts';
 import type { FeedItem } from '../types/feed.ts';
 import { createProvider } from './create-provider.ts';
 
-const fragmentId = (value: string): string =>
-  `episode-${value.replaceAll(/[^\p{L}\p{N}]+/gu, '-').replaceAll(/^-|-$/g, '')}`;
+const fragmentId = (value: string): string => {
+  const fragment = value.replaceAll(/[^\p{L}\p{N}]+/gu, '-').replaceAll(/^-|-$/g, '');
+  return fragment ? `episode-${fragment}` : '';
+};
 
 const isAppOnlyBlock = (block: string): boolean => {
   const href = /<a[^>]+href=["']([^"']+)["']/i.exec(block)?.[1];

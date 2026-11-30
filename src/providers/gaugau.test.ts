@@ -93,12 +93,14 @@ describe('gaugau episode parsing', () => {
       '<div class="episode__grid"><div class="episode__title">単独</div></div>',
       '<div class="episode__grid"><div class="episode__num">★</div></div>',
       '<div class="episode__grid"><div class="episode__num"></div><div class="episode__title">無題</div></div>',
+      '<div class="episode__grid"><div class="episode__num">★</div></div>',
     ]);
 
     expect(feed.items.map(({ id, title }) => ({ id, title }))).toEqual([
       { id: 'episode-episode-1-単独', title: 'episode 1 単独' },
-      { id: 'episode-', title: '★' },
+      { id: 'episode-2', title: '★' },
       { id: 'episode-無題', title: '無題' },
+      { id: 'episode-4', title: '★' },
     ]);
   });
 

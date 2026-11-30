@@ -58,8 +58,7 @@ const parseItems = Result.fn({
             );
             const date = /(\d{4}年\d{2}月\d{2}日|\d{4}[/-]\d{1,2}[/-]\d{1,2})/.exec(block)?.[1];
             const thumbnail = /<img[^>]+src=["']([^"']+)["'][^>]*>/i.exec(block)?.[1];
-            const id =
-              fragmentId([number, title].filter(Boolean).join('-')) || `episode-${index + 1}`;
+            const id = fragmentId([number, title].filter(Boolean).join('-'));
             return {
               id,
               title: [number, title].filter(Boolean).join(' '),
@@ -67,7 +66,8 @@ const parseItems = Result.fn({
               ...(date ? { date } : {}),
               ...(thumbnail ? { thumbnail: absoluteUrl(thumbnail, link) } : {}),
             };
-          }),
+          })
+          .filter((item) => item.id !== ''),
         link,
       ),
     ),

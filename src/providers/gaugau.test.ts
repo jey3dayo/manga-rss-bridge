@@ -88,7 +88,7 @@ describe('gaugau episode parsing', () => {
     ]);
   });
 
-  it('falls back when number or title cannot form an id', async () => {
+  it('uses a positional number when the num div is missing and drops episodes with no usable id', async () => {
     const feed = await feedWith([
       '<div class="episode__grid"><div class="episode__title">単独</div></div>',
       '<div class="episode__grid"><div class="episode__num">★</div></div>',
@@ -98,21 +98,19 @@ describe('gaugau episode parsing', () => {
 
     expect(feed.items.map(({ id, title }) => ({ id, title }))).toEqual([
       { id: 'episode-episode-1-単独', title: 'episode 1 単独' },
-      { id: 'episode-2', title: '★' },
       { id: 'episode-無題', title: '無題' },
-      { id: 'episode-4', title: '★' },
     ]);
   });
 
-  it('keeps fallback and derived ids from colliding', async () => {
+  it('keeps derived ids from colliding when titles clean to the same fragment', async () => {
     const feed = await feedWith([
-      '<div class="episode__grid"><div class="episode__num">★</div></div>',
-      '<div class="episode__grid"><div class="episode__num">1</div></div>',
+      '<div class="episode__grid"><div class="episode__num">第1話</div><div class="episode__title">a b</div></div>',
+      '<div class="episode__grid"><div class="episode__num">第1話</div><div class="episode__title">a-b</div></div>',
     ]);
 
     expect(feed.items.map(({ id, title }) => ({ id, title }))).toEqual([
-      { id: 'episode-1', title: '★' },
-      { id: 'episode-1-2', title: '1' },
+      { id: 'episode-第1話-a-b', title: '第1話 a b' },
+      { id: 'episode-第1話-a-b-2', title: '第1話 a-b' },
     ]);
   });
 

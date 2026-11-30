@@ -104,6 +104,18 @@ describe('gaugau episode parsing', () => {
     ]);
   });
 
+  it('keeps fallback and derived ids from colliding', async () => {
+    const feed = await feedWith([
+      '<div class="episode__grid"><div class="episode__num">★</div></div>',
+      '<div class="episode__grid"><div class="episode__num">1</div></div>',
+    ]);
+
+    expect(feed.items.map(({ id, title }) => ({ id, title }))).toEqual([
+      { id: 'episode-1', title: '★' },
+      { id: 'episode-1-2', title: '1' },
+    ]);
+  });
+
   it('collapses separator runs in generated ids', async () => {
     const feed = await feedWith([
       '<div class="episode__grid"><div class="episode__num">第41話</div><div class="episode__title">（前編）</div></div>',

@@ -20,9 +20,12 @@ afterEach(() => {
 describe('Gangan ONLINE response branches', () => {
   const pageUrl = 'https://www.ganganonline.com/title/42';
 
-  it('uses embedded title data without requesting a build endpoint', async () => {
+  it.each([undefined, 'build-42'])('uses embedded title data with buildId %s', async (buildId) => {
     const fetchMock = mockResponses({
-      [pageUrl]: nextDataPage({ props: { pageProps: { data: { default: ganganTitle } } } }),
+      [pageUrl]: nextDataPage({
+        buildId,
+        props: { pageProps: { data: { default: ganganTitle } } },
+      }),
     });
     const feed = await successfulFeed('gangan-online', '42');
 
@@ -32,6 +35,22 @@ describe('Gangan ONLINE response branches', () => {
       { id: 'chapter/a', title: 'chapter chapter/a' },
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('fetches the data endpoint when embedded chapters contain no feed items', async () => {
+    const dataUrl = 'https://www.ganganonline.com/_next/data/build-42/title/42.json';
+    const chapters = [{ id: 1, mainText: '次回更新：12月1日' }, { id: '  ' }, {}];
+    const fetchMock = mockResponses({
+      [pageUrl]: nextDataPage({
+        buildId: 'build-42',
+        props: { pageProps: { data: { default: { chapters } } } },
+      }),
+      [dataUrl]: JSON.stringify({ pageProps: { data: { default: ganganTitle } } }),
+    });
+
+    const feed = await successfulFeed('gangan-online', '42');
+    expect(feed.items.map(({ id }) => id)).toEqual(['12', 'chapter/a']);
+    expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([pageUrl, dataUrl]);
   });
 
   it('supports optional title data with site and identifier defaults', async () => {

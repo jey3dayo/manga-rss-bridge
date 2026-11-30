@@ -49,6 +49,15 @@ export const createApp = (providers: readonly Provider[]) => {
       return c.text(RESPONSE_TEXT.feedFetchFailed, 502);
     }
 
+    if (feed.value.items.length === 0) {
+      console.error(LOG_EVENTS.feedError, {
+        provider: providerId,
+        identifier,
+        error: new Error('episode list is empty'),
+      });
+      return c.text(RESPONSE_TEXT.feedFetchFailed, 502);
+    }
+
     return c.body(renderRss(feed.value, provider.id, identifier, provider.siteName), 200, {
       [HTTP_HEADERS.contentType]: MIME_TYPES.rssXml,
     });

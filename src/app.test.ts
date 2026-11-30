@@ -134,6 +134,24 @@ describe('app routes', () => {
     });
   });
 
+  it('returns 502 and logs when a successful feed has no items', async () => {
+    const provider = makeProvider();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(provider.fetchFeed).mockImplementation(() =>
+      tryCatch(async () => ({ ...escapedRssFeedFixture, items: [] })),
+    );
+
+    const response = await createApp([provider]).request('/fixture/work.xml');
+
+    expect(response.status).toBe(502);
+    expect(await response.text()).toBe('feed fetch failed\n');
+    expect(log).toHaveBeenCalledExactlyOnceWith('feed_error', {
+      provider: 'fixture',
+      identifier: 'work',
+      error: expect.objectContaining({ message: 'episode list is empty' }),
+    });
+  });
+
   it('returns 404 when the provider failure is an upstream 404', async () => {
     const provider = makeProvider();
     const error = new HttpStatusError('https://example.com/work', 404);

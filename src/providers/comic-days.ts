@@ -47,17 +47,12 @@ const extractItems = (xml: string): MangaFeed['items'] => {
   });
 };
 
-export const comicDaysProvider = createProvider(PROVIDERS.comicDays, async (seriesId) =>
-  Result.pipe(
-    Result.try({
-      try: () => {
-        const encodedId = encodeURIComponent(seriesId);
-        return {
-          rssUrl: `${PROVIDERS.comicDays.baseUrl}/rss/series/${encodedId}`,
-          fallbackLink: `${PROVIDERS.comicDays.baseUrl}/series/${encodedId}`,
-        };
-      },
-      catch: toError,
+export const comicDaysProvider = createProvider(PROVIDERS.comicDays, async (seriesId) => {
+  const encodedId = encodeURIComponent(seriesId);
+  return Result.pipe(
+    Result.succeed({
+      rssUrl: `${PROVIDERS.comicDays.baseUrl}/rss/series/${encodedId}`,
+      fallbackLink: `${PROVIDERS.comicDays.baseUrl}/series/${encodedId}`,
     }),
     Result.bind('xml', ({ rssUrl }) =>
       fetchText(rssUrl, {
@@ -77,5 +72,5 @@ export const comicDaysProvider = createProvider(PROVIDERS.comicDays, async (seri
       items: extractItems(xml),
     })),
     Result.andThen((feed) => requireFeedItems(PROVIDERS.comicDays.id, feed)),
-  ),
-);
+  );
+});

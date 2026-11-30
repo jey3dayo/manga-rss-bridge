@@ -76,11 +76,8 @@ const parseItems = Result.fn({
 
 export const gaugauProvider = createProvider(PROVIDERS.gaugau, async (workId) =>
   Result.pipe(
-    Result.try({
-      try: () => ({
-        link: `${PROVIDERS.gaugau.baseUrl}/list/work/${encodeURIComponent(workId)}/episodes`,
-      }),
-      catch: toError,
+    Result.succeed({
+      link: `${PROVIDERS.gaugau.baseUrl}/list/work/${encodeURIComponent(workId)}/episodes`,
     }),
     Result.bind('html', ({ link }) => fetchText(link)),
     Result.bind('items', ({ html, link }) => parseItems(html, link)),

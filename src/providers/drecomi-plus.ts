@@ -186,18 +186,13 @@ const browserHeaders = {
   [HTTP_HEADERS.userAgent]: BROWSER_USER_AGENT,
 };
 
-export const drecomiPlusProvider = createProvider(PROVIDERS.drecomiPlus, async (identifier) =>
-  Result.pipe(
-    Result.try({
-      try: () => {
-        const seriesCode = identifier.trim();
-        if (!seriesCode) throw new Error(`drecomi-plus series code is empty: ${identifier}`);
-        return {
-          seriesCode,
-          link: `${PROVIDERS.drecomiPlus.baseUrl}/series/${encodeURIComponent(seriesCode)}`,
-        };
-      },
-      catch: toError,
+export const drecomiPlusProvider = createProvider(PROVIDERS.drecomiPlus, async (identifier) => {
+  const seriesCode = identifier.trim();
+  if (!seriesCode) throw new Error(`drecomi-plus series code is empty: ${identifier}`);
+  return Result.pipe(
+    Result.succeed({
+      seriesCode,
+      link: `${PROVIDERS.drecomiPlus.baseUrl}/series/${encodeURIComponent(seriesCode)}`,
     }),
     Result.bind('html', ({ link }) => fetchText(link, { headers: browserHeaders })),
     Result.bind('state', ({ html, seriesCode }) => findSeriesState(html, seriesCode)),
@@ -208,5 +203,5 @@ export const drecomiPlusProvider = createProvider(PROVIDERS.drecomiPlus, async (
       description: state.detail?.summary ?? state.detail?.catch_copy ?? '',
       items: parseItems(state, seriesCode),
     })),
-  ),
-);
+  );
+});

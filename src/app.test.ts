@@ -95,6 +95,37 @@ describe('app routes', () => {
     );
   });
 
+  it('reuses the rendered XML until 60 seconds after success', async () => {
+    const provider = makeProvider();
+    const app = createApp([provider]);
+    const request = () => app.request('/fixture/work.xml');
+    const xml = await (await request()).text();
+    vi.advanceTimersByTime(59_999);
+    const cached = await request();
+    expect(cached.status).toBe(200);
+    expect(await cached.text()).toBe(xml);
+    expect(provider.fetchFeed).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1);
+    const refreshed = await request();
+    expect(refreshed.status).toBe(200);
+    expect(await refreshed.text()).not.toBe(xml);
+    expect(provider.fetchFeed).toHaveBeenCalledTimes(2);
+  });
+
+  it('shares a pending fetch and serves each caller its own response', async () => {
+    const provider = makeProvider();
+    const app = createApp([provider]);
+    const [first, second] = await Promise.all([
+      app.request('/fixture/work.xml'),
+      app.request('/fixture/work.xml'),
+    ]);
+    expect(provider.fetchFeed).toHaveBeenCalledTimes(1);
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(await first.text()).toBe(await second.text());
+  });
+
   it.each([
     { path: '%E3%81%AD%E3%81%9A%E3%81%BF_%E5%88%9D%E6%81%8B.xml', identifier: 'ねずみ_初恋' },
     { path: '%20%20work%20%20.xml', identifier: 'work' },
@@ -116,13 +147,14 @@ describe('app routes', () => {
     const provider = makeProvider();
     const error = new Error('upstream failed');
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(provider.fetchFeed).mockImplementation(() =>
+    vi.mocked(provider.fetchFeed).mockImplementationOnce(() =>
       tryCatch(async () => {
         throw error;
       }),
     );
 
-    const response = await createApp([provider]).request('/fixture/%20work%20.xml');
+    const app = createApp([provider]);
+    const response = await app.request('/fixture/%20work%20.xml');
 
     expect(response.status).toBe(502);
     expect(response.headers.get('content-type')).toBe('text/plain; charset=UTF-8');
@@ -132,16 +164,20 @@ describe('app routes', () => {
       identifier: 'work',
       error,
     });
+    const retry = await app.request('/fixture/work.xml');
+    expect(retry.status).toBe(200);
+    expect(await retry.text()).toContain('fixture:work:1');
   });
 
   it('returns 502 and logs when a successful feed has no items', async () => {
     const provider = makeProvider();
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(provider.fetchFeed).mockImplementation(() =>
+    vi.mocked(provider.fetchFeed).mockImplementationOnce(() =>
       tryCatch(async () => ({ ...escapedRssFeedFixture, items: [] })),
     );
 
-    const response = await createApp([provider]).request('/fixture/work.xml');
+    const app = createApp([provider]);
+    const response = await app.request('/fixture/work.xml');
 
     expect(response.status).toBe(502);
     expect(await response.text()).toBe('feed fetch failed\n');
@@ -150,19 +186,23 @@ describe('app routes', () => {
       identifier: 'work',
       error: expect.objectContaining({ message: 'episode list is empty' }),
     });
+    const retry = await app.request('/fixture/work.xml');
+    expect(retry.status).toBe(200);
+    expect(await retry.text()).toContain('fixture:work:1');
   });
 
   it('returns 404 when the provider failure is an upstream 404', async () => {
     const provider = makeProvider();
     const error = new HttpStatusError('https://example.com/work', 404);
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(provider.fetchFeed).mockImplementation(() =>
+    vi.mocked(provider.fetchFeed).mockImplementationOnce(() =>
       tryCatch(async () => {
         throw error;
       }),
     );
 
-    const response = await createApp([provider]).request('/fixture/work.xml');
+    const app = createApp([provider]);
+    const response = await app.request('/fixture/work.xml');
 
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('not found\n');
@@ -171,6 +211,9 @@ describe('app routes', () => {
       identifier: 'work',
       error,
     });
+    const retry = await app.request('/fixture/work.xml');
+    expect(retry.status).toBe(200);
+    expect(await retry.text()).toContain('fixture:work:1');
   });
 
   it.each([

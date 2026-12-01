@@ -37,6 +37,7 @@ type MangaOneMetadata = z.infer<typeof mangaOnePageMetadataSchema> & { titleId: 
 
 type CachedChapters = {
   metadata: MangaOneMetadata;
+  metadataFetchedAt: number;
   items: FeedItem[];
   firstPageKey: string;
   fetchedAt: number;
@@ -269,10 +270,16 @@ const buildFeed = (
 
 export const mangaOneProvider = createProvider(PROVIDERS.mangaOne, async (identifier) => {
   const cached = chapterCache.get(identifier);
-  const fresh = cached && Date.now() - cached.fetchedAt <= CACHE_MAX_AGE_MS ? cached : undefined;
-  const metadataResult = fresh ? Result.succeed(fresh.metadata) : await fetchMetadata(identifier);
+  const chaptersFresh =
+    cached && Date.now() - cached.fetchedAt <= CACHE_MAX_AGE_MS ? cached : undefined;
+  const metadataFresh =
+    cached && Date.now() - cached.metadataFetchedAt <= CACHE_MAX_AGE_MS ? cached : undefined;
+  const metadataResult = metadataFresh
+    ? Result.succeed(metadataFresh.metadata)
+    : await fetchMetadata(identifier);
   if (Result.isFailure(metadataResult)) return metadataResult;
   const metadata = metadataResult.value;
+  const metadataFetchedAt = metadataFresh ? metadataFresh.metadataFetchedAt : Date.now();
 
   const firstPageResult = await fetchChapterPage(metadata.titleId, identifier, 1);
   if (Result.isFailure(firstPageResult)) return firstPageResult;
@@ -281,8 +288,8 @@ export const mangaOneProvider = createProvider(PROVIDERS.mangaOne, async (identi
     firstPage.totalCount,
     firstPage.chapters.map(({ id, title, date, thumbnail }) => [id, title, date, thumbnail]),
   ]);
-  if (fresh?.firstPageKey === firstPageKey) {
-    return Result.succeed(buildFeed(identifier, metadata, fresh.items));
+  if (metadataFresh && chaptersFresh && chaptersFresh.firstPageKey === firstPageKey) {
+    return Result.succeed(buildFeed(identifier, metadata, chaptersFresh.items));
   }
 
   const itemsResult = await fetchChapters(metadata.titleId, identifier, firstPage);
@@ -294,7 +301,13 @@ export const mangaOneProvider = createProvider(PROVIDERS.mangaOne, async (identi
 
   chapterCache.delete(identifier);
   if (items.length > 0) {
-    chapterCache.set(identifier, { metadata, items, firstPageKey, fetchedAt: Date.now() });
+    chapterCache.set(identifier, {
+      metadata,
+      metadataFetchedAt,
+      items,
+      firstPageKey,
+      fetchedAt: Date.now(),
+    });
     if (chapterCache.size > MAX_CACHED_SUBSCRIPTIONS) {
       const oldest = chapterCache.keys().next();
       if (!oldest.done) chapterCache.delete(oldest.value);

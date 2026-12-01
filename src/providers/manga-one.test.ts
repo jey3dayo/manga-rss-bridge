@@ -238,6 +238,41 @@ describe('MangaONE chapter list caching', () => {
     ]);
   });
 
+  it('refetches the viewer 24 hours after the viewer fetch even when chapters refreshed later', async () => {
+    const identifier = 'metadata-expiry';
+    const fetchedAt = Date.now();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(fetchedAt);
+    mockFullFetch(identifier);
+    const original = await successfulFeed('manga-one', identifier);
+    expect(original.title).toBe('星の旅');
+
+    now.mockReturnValue(fetchedAt + maxAge - 60 * 60 * 1000);
+    const changedFirst = mangaOneChapterList([{ ...latestChapter, title: '第3話（改訂）' }], 2);
+    const chapterRefresh = mockResponses({
+      [mangaOneApiUrl(1)]: changedFirst,
+      [mangaOneApiUrl(2)]: secondPage,
+    });
+    await successfulFeed('manga-one', identifier);
+    expect(chapterRefresh.mock.calls.map(([input]) => input)).toEqual([
+      mangaOneApiUrl(1),
+      mangaOneApiUrl(2),
+    ]);
+
+    now.mockReturnValue(fetchedAt + maxAge + 60 * 60 * 1000);
+    const viewerRefresh = mockResponses({
+      [viewerUrl(identifier)]: mangaOnePage.replace('星の旅', '星の旅 改訂版'),
+      [mangaOneApiUrl(1)]: changedFirst,
+      [mangaOneApiUrl(2)]: secondPage,
+    });
+    const refreshed = await successfulFeed('manga-one', identifier);
+    expect(refreshed.title).toBe('星の旅 改訂版');
+    expect(viewerRefresh.mock.calls.map(([input]) => input)).toEqual([
+      viewerUrl(identifier),
+      mangaOneApiUrl(1),
+      mangaOneApiUrl(2),
+    ]);
+  });
+
   it('keeps newer viewer metadata when a refresh that used cached metadata finishes late', async () => {
     const identifier = 'overlapping-refreshes';
     const fetchedAt = Date.now();

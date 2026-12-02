@@ -1,15 +1,15 @@
-FROM node:26-alpine AS deps
+FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
 RUN npm install -g pnpm@12.16.1 && CI=true pnpm install --frozen-lockfile
 
-FROM node:26-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm install -g pnpm@12.16.1 && CI=true pnpm build
 
-FROM node:26-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080

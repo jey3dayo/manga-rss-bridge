@@ -15,9 +15,3 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    ignore:
-      # 本番 Node は 24 系 LTS に固定する（dev／CI／engines と一致）。
-      # major 更新は自動提案しない。
-      - dependency-name: node
-        update-types:
-          - version-update:semver-major

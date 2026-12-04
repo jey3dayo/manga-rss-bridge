@@ -76,9 +76,10 @@ pnpm build
 
 `pnpm test` runs the service TypeScript suite and the build-runner regression.
 `pnpm test:opml` runs the offline
-TypeScript OPML generator suite, including the standalone Node.js 24.3+ (24.x) CLI.
-Node 24.3 is the minimum because earlier releases emit type-stripping warnings
-and do not satisfy the CLI test contract. CI checks both 24.3.0 and 24.19.0.
+TypeScript OPML generator suite, including the standalone Node.js CLI.
+The repository targets Node 26 (`engines` is `>=26.12.0 <27`), and CI checks
+26.12.0 and 26.13.1. The standalone CLI itself needs Node.js 24.3 or later,
+because earlier releases emit type-stripping warnings.
 Neither suite requires Python. `pnpm check` typechecks the service, generator,
 and tests. Service tests live beside their implementation as `*.test.ts`;
 `pnpm build` first cleans the project’s `dist/`, then emits only the service,

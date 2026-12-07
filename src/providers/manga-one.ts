@@ -34,7 +34,7 @@ type ChapterPage = {
   totalCount: number;
 };
 
-type MangaOneMetadata = z.infer<typeof mangaOnePageMetadataSchema> & { titleId: number };
+type MangaOneMetadata = z.infer<typeof mangaOnePageMetadataSchema>;
 
 type CachedChapters = {
   metadata: MangaOneMetadata;
@@ -232,19 +232,16 @@ const fetchMetadata = (identifier: string): ResultAsync<MangaOneMetadata, Error>
   const viewerUrl = `${PROVIDERS.mangaOne.baseUrl}/viewer/${encodeURIComponent(identifier)}`;
   return Result.pipe(
     fetchText(viewerUrl, { headers: browserHeaders }),
-    Result.andThen((html) =>
-      parseSchema(mangaOnePageMetadataSchema, {
+    Result.andThen((html) => {
+      const titleId = extractTitleId(html);
+      if (!titleId) return Result.fail(new Error('MangaONE title id not found'));
+      return parseSchema(mangaOnePageMetadataSchema, {
         title: extractMetaContent(html, 'og:title') ?? extractMetaContent(html, 'twitter:title'),
         description:
           extractMetaContent(html, 'description') ?? extractMetaContent(html, 'og:description'),
         canonical: extractCanonical(html) ?? extractMetaContent(html, 'og:url'),
-        titleId: extractTitleId(html),
-      }),
-    ),
-    Result.andThen((metadata) => {
-      const { titleId } = metadata;
-      if (!titleId) return Result.fail(new Error('MangaONE title id not found'));
-      return Result.succeed({ ...metadata, titleId });
+        titleId,
+      });
     }),
   );
 };

@@ -93,6 +93,20 @@ describe('mangabox episode parsing', () => {
     expect((await successfulFeed('mangabox', '42')).items[0]?.title).toBe('無料 先読み');
   });
 
+  it.each(['毎日¥0', '無料', 'コイン', '先読み'])(
+    'falls back to the episode id when only the access label %j is present',
+    async (label) => {
+      mockResponses({
+        [pageUrl]: `<li class="_episodes__item_o9cay_77"><a href="/reader/42/episodes/5/"><div class="_episode__info_o9cay_121"></div><span class="_rentalLabel_ily7d_1 _rentalLabel--free_ily7d_12">${label}</span></a></li>`,
+      });
+
+      expect((await successfulFeed('mangabox', '42')).items[0]).toMatchObject({
+        id: '5',
+        title: '5',
+      });
+    },
+  );
+
   it('omits the thumbnail when the entry has no image', async () => {
     mockResponses({ [pageUrl]: withoutImage(5, '第5話') });
 

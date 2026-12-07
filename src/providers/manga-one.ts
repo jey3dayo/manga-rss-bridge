@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { BROWSER_USER_AGENT, HTTP_HEADERS, MIME_TYPES } from '../constants/http.ts';
 import { MANGA_ONE_CHAPTER_FIELDS, MANGA_ONE_CHAPTER_LIST_FIELDS } from '../constants/manga-one.ts';
 import { PROVIDERS } from '../constants/providers.ts';
+import { requireFeedItems } from '../lib/feed.ts';
 import { fallbackFeedTitle } from '../lib/feed-title.ts';
 import { extractMetaContent } from '../lib/html.ts';
 import { asAuxiliaryRequest, fetchBytes, fetchText } from '../lib/http.ts';
@@ -237,7 +238,6 @@ const fetchMetadata = (identifier: string): ResultAsync<MangaOneMetadata, Error>
         description:
           extractMetaContent(html, 'description') ?? extractMetaContent(html, 'og:description'),
         canonical: extractCanonical(html) ?? extractMetaContent(html, 'og:url'),
-        image: extractMetaContent(html, 'og:image') ?? extractMetaContent(html, 'twitter:image'),
         titleId: extractTitleId(html),
       }),
     ),
@@ -263,17 +263,7 @@ const buildFeed = (
       fallbackFeedTitle(PROVIDERS.mangaOne.siteName, identifier),
     link: itemUrl,
     description: metadata.description ?? '',
-    items:
-      items.length > 0
-        ? items.map((item) => ({ ...item }))
-        : [
-            {
-              id: identifier,
-              title: metadata.title ?? `chapter ${identifier}`,
-              url: itemUrl,
-              ...(metadata.image ? { thumbnail: metadata.image } : {}),
-            },
-          ],
+    items: items.map((item) => ({ ...item })),
   };
 };
 
@@ -304,7 +294,7 @@ export const mangaOneProvider = createProvider(PROVIDERS.mangaOne, async (identi
   const itemsResult = await fetchChapters(metadata.titleId, identifier, firstPage);
   if (Result.isFailure(itemsResult)) return itemsResult;
   const items = itemsResult.value;
-  const feed = Result.succeed(buildFeed(identifier, metadata, items));
+  const feed = requireFeedItems(PROVIDERS.mangaOne.id, buildFeed(identifier, metadata, items));
 
   if (chapterCache.get(identifier) !== cached) return feed;
 

@@ -37,30 +37,13 @@ describe('MangaONE metadata and protobuf pagination', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it('uses alternate social metadata for an empty chapter-list fallback on every request', async () => {
+  it('fails instead of building a placeholder feed when the chapter list is empty', async () => {
     const fetchMock = mockResponses({
-      'https://manga-one.com/viewer/303': `
-        <meta name="twitter:title" content="星の旅 第3話" />
-        <meta property="og:description" content="旅の記録" />
-        <meta property="og:url" content="https://manga-one.com/manga/42/chapter/303" />
-        <meta name="twitter:image" content="https://cdn.example.com/303.jpg" />`,
+      'https://manga-one.com/viewer/303': mangaOnePage,
       [mangaOneApiUrl(1)]: mangaOneChapterList([]),
     });
-    const feed = await successfulFeed('manga-one', '303');
-    expect(feed).toEqual({
-      title: '星の旅',
-      description: '旅の記録',
-      link: 'https://manga-one.com/manga/42/chapter/303',
-      items: [
-        {
-          id: '303',
-          title: '星の旅 第3話',
-          url: 'https://manga-one.com/manga/42/chapter/303',
-          thumbnail: 'https://cdn.example.com/303.jpg',
-        },
-      ],
-    });
-    expect(await successfulFeed('manga-one', '303')).toEqual(feed);
+    expect((await failedFeed('manga-one', '303')).message).toBe('manga-one: episode list is empty');
+    expect((await failedFeed('manga-one', '303')).message).toBe('manga-one: episode list is empty');
     expect(fetchMock.mock.calls.map(([input]) => input)).toEqual([
       'https://manga-one.com/viewer/303',
       mangaOneApiUrl(1),
@@ -69,27 +52,37 @@ describe('MangaONE metadata and protobuf pagination', () => {
     ]);
   });
 
-  it.each(['{"title_id":42}', '{\\"title_id\\":42}'])(
-    'can build a fallback from an embedded title id: %s',
-    async (html) => {
-      mockResponses({
-        'https://manga-one.com/viewer/chapter%2F9': html,
-        [mangaOneApiUrl(1)]: mangaOneChapterList([]),
-      });
-      expect(await successfulFeed('manga-one', 'chapter/9')).toEqual({
-        title: 'マンガワン chapter/9',
-        description: '',
-        link: 'https://manga-one.com/manga/42/chapter/chapter%2F9',
-        items: [
-          {
-            id: 'chapter/9',
-            title: 'chapter chapter/9',
-            url: 'https://manga-one.com/manga/42/chapter/chapter%2F9',
-          },
-        ],
-      });
-    },
-  );
+  it('uses alternate social metadata for the feed header', async () => {
+    mockResponses({
+      'https://manga-one.com/viewer/309': `
+        <meta name="twitter:title" content="星の旅 第3話" />
+        <meta property="og:description" content="旅の記録" />
+        <meta property="og:url" content="https://manga-one.com/manga/42/chapter/309" />`,
+      [mangaOneApiUrl(1)]: mangaOneChapterList([{ id: 309, title: '第3話' }], 1),
+    });
+    expect(await successfulFeed('manga-one', '309')).toEqual({
+      title: '星の旅',
+      description: '旅の記録',
+      link: 'https://manga-one.com/manga/42/chapter/309',
+      items: [{ id: '309', title: '第3話', url: 'https://manga-one.com/manga/42/chapter/309' }],
+    });
+  });
+
+  it.each([
+    ['310', '{"title_id":42}'],
+    ['311', '{\\"title_id\\":42}'],
+  ])('reads an embedded title id for chapter %s', async (identifier, html) => {
+    mockResponses({
+      [`https://manga-one.com/viewer/${identifier}`]: html,
+      [mangaOneApiUrl(1)]: mangaOneChapterList([{ id: 7, title: '第7話' }], 1),
+    });
+    expect(await successfulFeed('manga-one', identifier)).toEqual({
+      title: `マンガワン ${identifier}`,
+      description: '',
+      link: `https://manga-one.com/manga/42/chapter/${identifier}`,
+      items: [{ id: '7', title: '第7話', url: 'https://manga-one.com/manga/42/chapter/7' }],
+    });
+  });
 
   it('decodes chapter ids above 32 bits without sign or wraparound errors', async () => {
     mockResponses({
@@ -376,29 +369,25 @@ describe('MangaONE chapter list caching', () => {
     expect(nextFetch.mock.calls.map(([input]) => input)).toEqual([mangaOneApiUrl(1)]);
   });
 
-  it('returns the fallback for a refreshed empty list and fetches the viewer on the next request', async () => {
+  it('fails for a refreshed empty list and fetches the viewer on the next request', async () => {
     const identifier = 'became-empty';
     mockFullFetch(identifier);
     await successfulFeed('manga-one', identifier);
 
     const emptyPage = mangaOneChapterList([]);
     const refreshedFetch = mockResponses({ [mangaOneApiUrl(1)]: emptyPage });
-    const fallback = await successfulFeed('manga-one', identifier);
-    expect(fallback.items).toEqual([
-      {
-        id: identifier,
-        title: '星の旅 第3話',
-        url: 'https://manga-one.com/manga/42/chapter/303',
-        thumbnail: 'https://cdn.example.com/cover.jpg',
-      },
-    ]);
+    expect((await failedFeed('manga-one', identifier)).message).toBe(
+      'manga-one: episode list is empty',
+    );
     expect(refreshedFetch.mock.calls.map(([input]) => input)).toEqual([mangaOneApiUrl(1)]);
 
     const nextFetch = mockResponses({
       [viewerUrl(identifier)]: mangaOnePage,
       [mangaOneApiUrl(1)]: emptyPage,
     });
-    expect(await successfulFeed('manga-one', identifier)).toEqual(fallback);
+    expect((await failedFeed('manga-one', identifier)).message).toBe(
+      'manga-one: episode list is empty',
+    );
     expect(nextFetch.mock.calls.map(([input]) => input)).toEqual([
       viewerUrl(identifier),
       mangaOneApiUrl(1),

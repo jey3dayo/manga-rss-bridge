@@ -105,6 +105,19 @@ describe('MangaONE metadata and protobuf pagination', () => {
     ]);
   });
 
+  it.each([
+    ['307', 4_294_967_297],
+    ['308', Number.MAX_SAFE_INTEGER],
+  ])('decodes the chapter id %s exactly: %d', async (identifier, id) => {
+    mockResponses({
+      [`https://manga-one.com/viewer/${identifier}`]: mangaOnePage,
+      [mangaOneApiUrl(1)]: mangaOneChapterList([{ id, title: '第3話' }], 1),
+    });
+    expect((await successfulFeed('manga-one', identifier)).items.map((item) => item.id)).toEqual([
+      String(id),
+    ]);
+  });
+
   it('fails before requesting chapters when the title id is absent', async () => {
     const fetchMock = mockResponses({
       'https://manga-one.com/viewer/303': '<title>星の旅</title>',
@@ -125,6 +138,21 @@ describe('MangaONE metadata and protobuf pagination', () => {
       'negative length that rewinds the parser to the start',
       new Uint8Array([10, 250, 255, 255, 255, 15]),
       'protobuf length out of range',
+    ],
+    [
+      'length varint just above the safe integer range',
+      new Uint8Array([10, 128, 128, 128, 128, 128, 128, 128, 16]),
+      'protobuf varint exceeds safe integer range',
+    ],
+    [
+      'ten-byte varint reaching 64 bits',
+      new Uint8Array([10, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1]),
+      'protobuf varint exceeds safe integer range',
+    ],
+    [
+      'chapter id just above the safe integer range',
+      new Uint8Array([10, 11, 10, 9, 8, 128, 128, 128, 128, 128, 128, 128, 16]),
+      'protobuf varint exceeds safe integer range',
     ],
     [
       'length varint beyond 32 bits',

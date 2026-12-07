@@ -68,6 +68,8 @@ const readVarint = (data: Uint8Array, startOffset: number): [number, number] => 
     if (byte === undefined) throw new Error('unterminated protobuf varint');
     offset += 1;
     value += (byte & 0x7f) * 2 ** (7 * index);
+    if (value > Number.MAX_SAFE_INTEGER)
+      throw new Error('protobuf varint exceeds safe integer range');
     if ((byte & 0x80) === 0) return [value, offset];
   }
   throw new Error('protobuf varint too long');

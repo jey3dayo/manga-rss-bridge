@@ -5,12 +5,15 @@ export const mangaboxFixture: ProviderFixture = {
   identifier: 'work/42',
   responses: {
     'https://www.mangabox.me/reader/work%2F42/episodes/all/': `
-        <title>星の旅｜マンガボックス</title><meta name="description" content="旅の記録" />
-        <li class="_episodes__item"><a href="/reader/42/episodes/202">
-          <div class="_volume_title">毎日¥0 無料 第2話 コイン <b>後編</b> 先読み</div>
-          <img src="/covers/202.jpg" /></a></li>
-        <li class="_episodes__item"><a href="/reader/42/episodes/203"><span>第3話</span></a></li>
-        <li class="_episodes__item"><a href="/news/1">お知らせ</a></li>`,
+        <title>星の旅のエピソード一覧 | 無料漫画・試し読みはマンガボックス</title>
+        <meta property="og:title" content="星の旅" /><meta name="description" content="旅の記録" />
+        <li class="_episodes__item_o9cay_77"><a href="/reader/42/episodes/202/" class="_episodes__content_o9cay_83 _episode_o9cay_73">
+          <img src="https://image-c.cdn.mangabox.me/covers/202.png" alt class="_episode__thumbnail_o9cay_111">
+          <div class="_episode__info_o9cay_121 _text_o9cay_125"><p class="_volume_o9cay_134">第2話 <b>後編</b></p></div>
+          <!--[--><span class="_rentalLabel_ily7d_1 _rentalLabel--free_ily7d_12">毎日¥0</span><!--]--></a></li>
+        <li class="_episodes__item_o9cay_77"><a href="/reader/42/episodes/203/" class="_episodes__content_o9cay_83 _episode_o9cay_73">
+          <div class="_episode__info_o9cay_121 _text_o9cay_125"><p class="_volume_o9cay_134">第3話</p></div></a></li>
+        <li class="_episodes__item_o9cay_77"><a href="/news/1/">お知らせ</a></li>`,
   },
   feed: {
     title: '星の旅',
@@ -20,10 +23,10 @@ export const mangaboxFixture: ProviderFixture = {
       {
         id: '202',
         title: '第2話 後編',
-        url: 'https://www.mangabox.me/reader/42/episodes/202',
-        thumbnail: 'https://www.mangabox.me/covers/202.jpg',
+        url: 'https://www.mangabox.me/reader/42/episodes/202/',
+        thumbnail: 'https://image-c.cdn.mangabox.me/covers/202.png',
       },
-      { id: '203', title: '第3話', url: 'https://www.mangabox.me/reader/42/episodes/203' },
+      { id: '203', title: '第3話', url: 'https://www.mangabox.me/reader/42/episodes/203/' },
     ],
   },
 };

@@ -4,7 +4,7 @@ import { MANGA_ONE_CHAPTER_FIELDS, MANGA_ONE_CHAPTER_LIST_FIELDS } from '../cons
 import { PROVIDERS } from '../constants/providers.ts';
 import { fallbackFeedTitle } from '../lib/feed-title.ts';
 import { extractMetaContent } from '../lib/html.ts';
-import { fetchBytes, fetchText } from '../lib/http.ts';
+import { asAuxiliaryRequest, fetchBytes, fetchText } from '../lib/http.ts';
 import { Result, type ResultAsync, toError } from '../lib/result.ts';
 import { mangaOnePageMetadataSchema } from '../schemas/manga-one.ts';
 import { parseSchema } from '../schemas/parse.ts';
@@ -184,13 +184,15 @@ const fetchChapterPage = (
     sort_type: 'desc',
   });
   return Result.pipe(
-    fetchBytes(`${PROVIDERS.mangaOne.baseUrl}/api/client?${params}`, {
-      headers: {
-        ...browserHeaders,
-        [HTTP_HEADERS.accept]: MIME_TYPES.any,
-        [HTTP_HEADERS.referer]: `${PROVIDERS.mangaOne.baseUrl}/manga/${titleId}/chapter/${chapterId}`,
-      },
-    }),
+    asAuxiliaryRequest(
+      fetchBytes(`${PROVIDERS.mangaOne.baseUrl}/api/client?${params}`, {
+        headers: {
+          ...browserHeaders,
+          [HTTP_HEADERS.accept]: MIME_TYPES.any,
+          [HTTP_HEADERS.referer]: `${PROVIDERS.mangaOne.baseUrl}/manga/${titleId}/chapter/${chapterId}`,
+        },
+      }),
+    ),
     Result.andThen(parseChapterList),
   );
 };

@@ -1,5 +1,5 @@
 import { PROVIDERS } from '../constants/providers.ts';
-import { fetchJson, fetchText } from '../lib/http.ts';
+import { asAuxiliaryRequest, fetchJson, fetchText } from '../lib/http.ts';
 import { Result, type ResultAsync, toError } from '../lib/result.ts';
 import {
   ganganEmbeddedTitleSchema,
@@ -32,7 +32,7 @@ const fetchTitle = (pageUrl: string, encodedTitleId: string): ResultAsync<Gangan
 
       const dataUrl = `${PROVIDERS.ganganOnline.baseUrl}/_next/data/${nextData.buildId}/title/${encodedTitleId}.json`;
       return Result.pipe(
-        fetchJson(dataUrl, ganganTitleDataSchema),
+        asAuxiliaryRequest(fetchJson(dataUrl, ganganTitleDataSchema)),
         Result.map((data) => data.pageProps.data.default),
       );
     }),

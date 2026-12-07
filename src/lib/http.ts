@@ -118,6 +118,13 @@ const fetchBody = (
 
 const textDecoder = new TextDecoder();
 
+export const demoteStatusError = (error: Error): Error =>
+  error instanceof HttpStatusError ? new Error(error.message, { cause: error }) : error;
+
+export const asAuxiliaryRequest = <Value>(
+  request: ResultAsync<Value, Error>,
+): ResultAsync<Value, Error> => Result.pipe(request, Result.mapError(demoteStatusError));
+
 export const fetchJson = <Schema extends z.ZodType>(
   url: string,
   schema: Schema,

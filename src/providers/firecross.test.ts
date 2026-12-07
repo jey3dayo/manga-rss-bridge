@@ -47,13 +47,14 @@ describe('firecross pagination branches', () => {
     await expect(failedFeed('firecross', seriesId)).resolves.toBeInstanceOf(Error);
   });
 
-  it('keeps a later HTTP 404 when page one has a malformed thumbnail URL', async () => {
+  it('reports a later HTTP 404 as a plain failure when page one has a malformed thumbnail URL', async () => {
     const fetchMock = mockResponses({});
     fetchMock.mockResolvedValueOnce(new Response(page1.replace('/covers/9003.jpg', 'http://[')));
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
-    await expect(failedFeed('firecross', seriesId)).resolves.toEqual(
-      new HttpStatusError(page2Url, 404),
-    );
+    const error = await failedFeed('firecross', seriesId);
+    expect(error).not.toBeInstanceOf(HttpStatusError);
+    expect(error.message).toBe(`GET ${page2Url} failed: 404`);
+    expect(error.cause).toEqual(new HttpStatusError(page2Url, 404));
   });
 });
 
@@ -99,9 +100,9 @@ describe('firecross first-page checks', () => {
     const failed = mockResponses({});
     failed.mockResolvedValueOnce(new Response(newEpisode + page1));
     failed.mockResolvedValueOnce(new Response(null, { status: 503 }));
-    await expect(failedFeed('firecross', seriesId)).resolves.toEqual(
-      new HttpStatusError(page2Url, 503),
-    );
+    const error = await failedFeed('firecross', seriesId);
+    expect(error.message).toBe(`GET ${page2Url} failed: 503`);
+    expect(error.cause).toEqual(new HttpStatusError(page2Url, 503));
     expect(failed.mock.calls.map(([url]) => url)).toEqual([page1Url, page2Url]);
 
     const original = mockResponses({ [page1Url]: page1 });

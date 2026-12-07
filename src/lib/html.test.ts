@@ -36,6 +36,8 @@ describe('decodeHtml', () => {
     ['a noncharacter that XML forbids', '&#xFFFE;&#xFFFF;'],
     ['a code point above U+10FFFF', '&#1114112;&#x110000;'],
     ['an overlong number', '&#99999999999;&#x1234567;'],
+    ['more digits than allowed for a valid decimal number', '&#00000065;'],
+    ['more digits than allowed for a valid hexadecimal number', '&#x0000041;'],
     ['a missing semicolon', '&#65 &#x41'],
     ['no digits', '&#;&#x;'],
     ['non-hexadecimal digits', '&#xZZ;'],

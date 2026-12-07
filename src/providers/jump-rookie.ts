@@ -25,14 +25,14 @@ const parseItems = Result.fn({
         const href = match?.[1];
         if (!href?.includes(`/series/${seriesId}/`)) return [];
         const url = absoluteUrl(href, baseUrl);
-        const title =
+        const titleHtml =
           /<span[^>]+class=["'][^"']*episode-title[^"']*["'][^>]*>([\s\S]*?)<\/span>/i.exec(
             block,
-          )?.[1] ?? stripTags(block);
+          )?.[1];
         const thumbnail = /<img[^>]+src=["']([^"']+)["'][^>]*>/i.exec(block)?.[1];
         return {
           id: new URL(url).pathname.split('/').filter(Boolean).at(-1) ?? url,
-          title: stripTags(title),
+          title: stripTags(titleHtml ?? block),
           url,
           ...(thumbnail ? { thumbnail: absoluteUrl(thumbnail, baseUrl) } : {}),
         };

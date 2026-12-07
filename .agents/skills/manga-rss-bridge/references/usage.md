@@ -56,6 +56,7 @@ docker run --rm -p 8080:8080 ghcr.io/jey3dayo/manga-rss-bridge:latest
 ```bash
 pnpm check
 pnpm test
+pnpm test:opml
 pnpm build
 ```
 
@@ -83,6 +84,7 @@ FreshRSS subscription URLs:
 ```text
 http://manga-feeds.freshrss.svc.cluster.local:8080/gangan-online/<title-id>.xml
 http://manga-feeds.freshrss.svc.cluster.local:8080/yanmaga/<slug>.xml
+http://manga-feeds.freshrss.svc.cluster.local:8080/corona-ex/<comic-id>.xml
 http://manga-feeds.freshrss.svc.cluster.local:8080/pixiv-comic/<work-id>.xml
 ```
 
@@ -141,8 +143,7 @@ Node availability on the homelab/Pi is not assumed: generate the file on your
 Node-equipped workstation and then copy it to FreshRSS as shown below.
 
 The CLI options are unchanged, and the default category is now `Comic - Manga RSS`.
-Existing commands need to replace `python3` with `node` and the `.py` suffix with
-`.mts`. The example omits `--category` to use the default; add
+The example omits `--category` to use the default; add
 `--category changedetection.io` only for an explicitly requested quarantine.
 
 ```bash

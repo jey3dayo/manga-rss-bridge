@@ -1,5 +1,7 @@
 # PixivコミックRSS対応 Implementation Plan
 
+> **Status: implemented (2026-12-07 追記).** この計画は完了済みです。プロバイダーは `src/providers/pixiv-comic.ts`、スキーマは `src/schemas/pixiv-comic.ts`、テストは `src/providers/pixiv-comic.test.ts`、OPML 生成は `.apm/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts` と `tests/generate_freshrss_opml.test.ts` にあります。計画書内の Python・旧テストパス・旧ツール版数の記述は 2026-10-03 時点のもので、現行の手順としては使わないでください。
+>
 > **For agentic workers:** Execute the tasks in order using the repository's TypeScript patterns and TDD. Keep all steps on `feature/pixiv-comic-provider`.
 
 **Goal:** Add `/pixiv-comic/<work-id>.xml`, support that route in the FreshRSS OPML generator, and subscribe work 8789 in FreshRSS after the bridge is deployed.

@@ -15,8 +15,10 @@
 - [ ] `mise run ci`
 - [ ] `pnpm format:check`
 - [ ] `pnpm lint`
+- [ ] `pnpm lint:md`
 - [ ] `pnpm check`
 - [ ] `pnpm test`
+- [ ] `pnpm test:opml`
 - [ ] `pnpm build`
 
 ## 関連 Issue

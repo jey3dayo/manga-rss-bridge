@@ -43,7 +43,7 @@ describe('Gangan ONLINE response branches', () => {
     const fetchMock = mockResponses({
       [pageUrl]: nextDataPage({
         buildId: 'build-42',
-        props: { pageProps: { data: { default: { chapters } } } },
+        props: { pageProps: { data: { default: { titleName: '埋め込みの題名', chapters } } } },
       }),
       [dataUrl]: JSON.stringify({ pageProps: { data: { default: ganganTitle } } }),
     });
@@ -141,8 +141,17 @@ describe('Gangan ONLINE response branches', () => {
     ],
     ['invalid build id', nextDataPage({ buildId: 123 }), 'ZodError'],
     [
-      'invalid embedded title',
-      nextDataPage({ props: { pageProps: { data: { default: { titleName: 123 } } } } }),
+      'invalid embedded title name',
+      nextDataPage({
+        props: { pageProps: { data: { default: { titleName: 123, chapters: [] } } } },
+      }),
+      'ZodError',
+    ],
+    [
+      'invalid embedded chapters',
+      nextDataPage({
+        props: { pageProps: { data: { default: { titleName: '星の旅', chapters: 'none' } } } },
+      }),
       'ZodError',
     ],
   ])('returns an Error Result for %s', async (_name, html, errorName) => {
@@ -155,7 +164,7 @@ describe('Gangan ONLINE response branches', () => {
     mockResponses({
       [pageUrl]: nextDataPage({ buildId: 'build-42' }),
       'https://www.ganganonline.com/_next/data/build-42/title/42.json': JSON.stringify({
-        pageProps: { data: { default: { chapters: [{ id: null }] } } },
+        pageProps: { data: { default: { titleName: '星の旅', chapters: [{ id: null }] } } },
       }),
     });
     expect((await failedFeed('gangan-online', '42')).name).toBe('ZodError');

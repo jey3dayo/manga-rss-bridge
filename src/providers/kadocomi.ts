@@ -10,12 +10,11 @@ import {
 import type { FeedItem } from '../types/feed.ts';
 import { createProvider } from './create-provider.ts';
 
-const hasEpisodeCode = (episode: KadocomiEpisode): episode is KadocomiEpisode & { code: string } =>
-  typeof episode.code === 'string' && episode.code.trim().length > 0;
+const hasEpisodeCode = (episode: KadocomiEpisode): boolean => episode.code.trim().length > 0;
 
 const parseItems = Result.fn({
   try: (data: KadocomiWorkResponse, workUrl: string): FeedItem[] =>
-    (data.firstEpisodes?.result ?? [])
+    data.firstEpisodes.result
       .filter((episode) => episode.isActive !== false)
       .filter(hasEpisodeCode)
       .sort((a, b) => (a.internal?.episodeNo ?? 0) - (b.internal?.episodeNo ?? 0))

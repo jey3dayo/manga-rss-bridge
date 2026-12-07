@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const kadocomiEpisodeSchema = z.object({
-  code: z.string().optional(),
+  code: z.string(),
   title: z.string().optional(),
   subTitle: z.string().optional(),
   thumbnail: z.string().optional(),
@@ -24,11 +24,9 @@ export const kadocomiWorkResponseSchema = z.object({
       description: z.string().optional(),
     })
     .optional(),
-  firstEpisodes: z
-    .object({
-      result: z.array(kadocomiEpisodeSchema).optional(),
-    })
-    .optional(),
+  firstEpisodes: z.object({
+    result: z.array(kadocomiEpisodeSchema),
+  }),
 });
 
 export type KadocomiWorkResponse = z.infer<typeof kadocomiWorkResponseSchema>;

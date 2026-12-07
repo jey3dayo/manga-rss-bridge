@@ -39,13 +39,8 @@ export class ResponseTooLargeError extends Error {
   }
 }
 
-const requestSignal = (init?: RequestInit): AbortSignal => {
-  const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS);
-  return init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-};
-
-const toFetchError = (url: string, error: unknown): Error =>
-  error instanceof Error && error.name === 'TimeoutError'
+const toFetchError = (url: string, error: unknown, timeout: AbortSignal): Error =>
+  timeout.aborted && error === timeout.reason
     ? new Error(`GET ${url} timed out after ${FETCH_TIMEOUT_MS}ms`, { cause: error })
     : toError(error);
 
@@ -98,10 +93,11 @@ const fetchBody = (
   url: string,
   init?: RequestInit,
   defaultHeaders: Record<string, string> = {},
-): ResultAsync<Uint8Array, Error> =>
-  Result.try({
+): ResultAsync<Uint8Array, Error> => {
+  const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  return Result.try({
     try: async () => {
-      const signal = requestSignal(init);
       const response = await fetch(url, {
         ...init,
         signal,
@@ -116,8 +112,9 @@ const fetchBody = (
       if (!response.ok) throw new HttpStatusError(url, response.status);
       return readLimitedBody(url, response, signal);
     },
-    catch: (error) => toFetchError(url, error),
+    catch: (error) => toFetchError(url, error, timeout),
   });
+};
 
 const textDecoder = new TextDecoder();
 

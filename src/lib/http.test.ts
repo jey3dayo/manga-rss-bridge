@@ -156,7 +156,9 @@ describe('http helpers', () => {
     });
 
     it('fails without reading the body when Content-Length exceeds the limit', async () => {
-      const response = new Response('small', {
+      const cancelled = vi.fn();
+      const getReader = vi.spyOn(ReadableStream.prototype, 'getReader');
+      const response = new Response(new ReadableStream({ cancel: cancelled }), {
         headers: { 'content-length': String(MAX_RESPONSE_BYTES + 1) },
       });
       vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(response));
@@ -165,6 +167,39 @@ describe('http helpers', () => {
 
       expect(error).toBeInstanceOf(ResponseTooLargeError);
       expect(error.message).toBe(`GET ${url} exceeded ${MAX_RESPONSE_BYTES} bytes`);
+      expect(getReader).not.toHaveBeenCalled();
+      expect(cancelled).toHaveBeenCalledOnce();
+    });
+
+    it('keeps a caller timeout reason instead of reporting the HTTP timeout', async () => {
+      const reason = new DOMException('caller timed out', 'TimeoutError');
+      const caller = new AbortController();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(
+          (_input, init) =>
+            new Promise((_resolve, reject) => {
+              init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+            }),
+        ),
+      );
+
+      const pending = transport.read(url, { signal: caller.signal });
+      caller.abort(reason);
+
+      expect(Result.unwrapError(await pending)).toBe(reason);
+    });
+
+    it('keeps a caller timeout reason when the body stalls', async () => {
+      const reason = new DOMException('caller timed out', 'TimeoutError');
+      const caller = new AbortController();
+      vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(stalledBody()));
+
+      const pending = transport.read(url, { signal: caller.signal });
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+      caller.abort(reason);
+
+      expect(Result.unwrapError(await pending)).toBe(reason);
     });
 
     it('stops reading a stream that exceeds the limit without declaring its length', async () => {

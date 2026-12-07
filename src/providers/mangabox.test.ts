@@ -27,7 +27,7 @@ afterEach(() => {
 describe('mangabox episode parsing', () => {
   it('links episodes in page order from absolute reader paths', async () => {
     mockResponses({
-      [pageUrl]: `<title>星の旅｜マンガボックス</title>${plain(3, '第3話')}${plain(2, '第2話')}`,
+      [pageUrl]: `<title>星の旅｜マンガボックス</title>${plain(3, '第3話')}${plain(1, '第1話')}${plain(2, '第2話')}`,
     });
 
     const feed = await successfulFeed('mangabox', '42');
@@ -36,6 +36,7 @@ describe('mangabox episode parsing', () => {
     expect(feed.link).toBe(pageUrl);
     expect(feed.items).toEqual([
       { id: '3', title: '第3話', url: 'https://www.mangabox.me/reader/42/episodes/3' },
+      { id: '1', title: '第1話', url: 'https://www.mangabox.me/reader/42/episodes/1' },
       { id: '2', title: '第2話', url: 'https://www.mangabox.me/reader/42/episodes/2' },
     ]);
   });
@@ -103,6 +104,9 @@ describe('mangabox failures', () => {
       vi.fn<typeof fetch>(async () => new Response(null, { status: 404 })),
     );
 
-    expect(await failedFeed('mangabox', '42')).toEqual(new HttpStatusError(pageUrl, 404));
+    const error = await failedFeed('mangabox', '42');
+
+    expect(error).toBeInstanceOf(HttpStatusError);
+    expect(error).toMatchObject({ status: 404, message: `GET ${pageUrl} failed: 404` });
   });
 });

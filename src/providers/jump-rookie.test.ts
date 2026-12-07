@@ -44,6 +44,7 @@ describe('jump-rookie episode structure', () => {
       [seriesUrl]: [
         episodeBlock('42', 3, '第3話'),
         episodeBlock('other', 9, '別の作品'),
+        episodeBlock('42', 1, '第1話'),
         episodeBlock('42', 2, '第2話'),
         episodeBlock('42', 3, '第3話 重複'),
       ].join(''),
@@ -53,6 +54,7 @@ describe('jump-rookie episode structure', () => {
 
     expect(feed.items).toEqual([
       { id: '3', title: '第3話', url: `${seriesUrl}/3` },
+      { id: '1', title: '第1話', url: `${seriesUrl}/1` },
       { id: '2', title: '第2話', url: `${seriesUrl}/2` },
     ]);
   });
@@ -104,6 +106,9 @@ describe('jump-rookie episode structure', () => {
       vi.fn<typeof fetch>(async () => new Response(null, { status: 404 })),
     );
 
-    expect(await failedFeed('jump-rookie', '42')).toEqual(new HttpStatusError(seriesUrl, 404));
+    const error = await failedFeed('jump-rookie', '42');
+
+    expect(error).toBeInstanceOf(HttpStatusError);
+    expect(error).toMatchObject({ status: 404, message: `GET ${seriesUrl} failed: 404` });
   });
 });

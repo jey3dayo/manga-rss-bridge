@@ -50,6 +50,7 @@ describe('html list provider item extraction', () => {
       <meta name="description" content="紹介文" />
       <li class="ep"><a href="/episodes/2.html"><span class="t">第2話 &amp; 後編</span>
         <time> 2026/09/03 </time><img src="/img/2.jpg" /></a></li>
+      <li class="ep"><a href="/episodes/3"><span class="t">第3話</span></a></li>
       <li class="ep"><a href="https://cdn.example.test/episodes/1"><span class="t">第1話</span></a></li>`);
 
     expect(feed).toEqual({
@@ -64,6 +65,7 @@ describe('html list provider item extraction', () => {
           date: '2026/09/03',
           thumbnail: 'https://example.test/img/2.jpg',
         },
+        { id: '3', title: '第3話', url: 'https://example.test/episodes/3' },
         { id: '1', title: '第1話', url: 'https://cdn.example.test/episodes/1' },
       ],
     });
@@ -140,7 +142,10 @@ describe('html list provider failures', () => {
 
     const result = await provider().fetchFeed('42');
 
-    expect(Result.unwrapError(result)).toEqual(new HttpStatusError(pageUrl, 404));
+    const error = Result.unwrapError(result);
+
+    expect(error).toBeInstanceOf(HttpStatusError);
+    expect(error).toMatchObject({ status: 404, message: `GET ${pageUrl} failed: 404` });
   });
 
   it('passes the request init to the fetch', async () => {

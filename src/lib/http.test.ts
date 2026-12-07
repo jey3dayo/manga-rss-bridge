@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { USER_AGENT } from '../constants/http.ts';
-import { fetchBytes, fetchJson, fetchText, HttpStatusError } from './http.ts';
+import { FETCH_TIMEOUT_MS, MAX_RESPONSE_BYTES, USER_AGENT } from '../constants/http.ts';
+import {
+  fetchBytes,
+  fetchJson,
+  fetchText,
+  HttpStatusError,
+  ResponseTooLargeError,
+} from './http.ts';
 import { Result, type ResultAsync } from './result.ts';
 
 const url = 'https://example.com/resource';
@@ -12,7 +18,6 @@ const transports = [
     read: (url: string, init?: RequestInit) => fetchJson(url, schema, init),
     response: () => new Response('{"ok":true}'),
     expected: { ok: true },
-    reader: 'json',
     accept: 'application/json',
   },
   {
@@ -20,7 +25,6 @@ const transports = [
     read: fetchText,
     response: () => new Response('本文 & text'),
     expected: '本文 & text',
-    reader: 'text',
     accept: null,
   },
   {
@@ -28,7 +32,6 @@ const transports = [
     read: fetchBytes,
     response: () => new Response(Uint8Array.from([0, 128, 255])),
     expected: Uint8Array.from([0, 128, 255]),
-    reader: 'arrayBuffer',
     accept: null,
   },
 ] satisfies {
@@ -36,7 +39,6 @@ const transports = [
   read: (url: string, init?: RequestInit) => ResultAsync<unknown, Error>;
   response: () => Response;
   expected: unknown;
-  reader: 'json' | 'text' | 'arrayBuffer';
   accept: string | null;
 }[];
 
@@ -71,7 +73,10 @@ describe('http helpers', () => {
 
       expect(await transport.read(url)).toEqual(Result.succeed(transport.expected));
 
-      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, { headers: expect.any(Headers) });
+      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, {
+        headers: expect.any(Headers),
+        signal: expect.any(AbortSignal),
+      });
       const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
       expect(headers.get('user-agent')).toBe(USER_AGENT);
       expect(headers.get('accept')).toBe(transport.accept);
@@ -91,14 +96,129 @@ describe('http helpers', () => {
 
     it('preserves body-reader errors', async () => {
       const error = new Error('body read failed');
-      const response = transport.response();
-      vi.spyOn(response, transport.reader).mockRejectedValue(error);
+      const response = new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.error(error);
+          },
+        }),
+      );
       vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(response));
 
       const result = await transport.read(url);
 
       expect(Result.unwrapError(result)).toBe(error);
     });
+  });
+
+  describe.each(transports)('$name transport limits', (transport) => {
+    const timeoutController = () => {
+      const controller = new AbortController();
+      const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+      return { controller, timeout };
+    };
+    const expireTimeout = (controller: AbortController) =>
+      controller.abort(new DOMException('The operation timed out.', 'TimeoutError'));
+    const stalledBody = () => new Response(new ReadableStream({ start: () => undefined }));
+
+    it('fails with a timeout error when the upstream never answers', async () => {
+      const { controller, timeout } = timeoutController();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(
+          (_input, init) =>
+            new Promise((_resolve, reject) => {
+              init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+            }),
+        ),
+      );
+
+      const pending = transport.read(url);
+      expireTimeout(controller);
+
+      expect(timeout).toHaveBeenCalledExactlyOnceWith(FETCH_TIMEOUT_MS);
+      expect(Result.unwrapError(await pending).message).toBe(
+        `GET ${url} timed out after ${FETCH_TIMEOUT_MS}ms`,
+      );
+    });
+
+    it('fails with a timeout error when the body stalls after the headers', async () => {
+      const { controller } = timeoutController();
+      vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(stalledBody()));
+
+      const pending = transport.read(url);
+      await vi.waitFor(() => expect(AbortSignal.timeout).toHaveBeenCalled());
+      expireTimeout(controller);
+
+      expect(Result.unwrapError(await pending).message).toBe(
+        `GET ${url} timed out after ${FETCH_TIMEOUT_MS}ms`,
+      );
+    });
+
+    it('fails without reading the body when Content-Length exceeds the limit', async () => {
+      const response = new Response('small', {
+        headers: { 'content-length': String(MAX_RESPONSE_BYTES + 1) },
+      });
+      vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(response));
+
+      const error = Result.unwrapError(await transport.read(url));
+
+      expect(error).toBeInstanceOf(ResponseTooLargeError);
+      expect(error.message).toBe(`GET ${url} exceeded ${MAX_RESPONSE_BYTES} bytes`);
+    });
+
+    it('stops reading a stream that exceeds the limit without declaring its length', async () => {
+      const cancelled = vi.fn();
+      const chunk = new Uint8Array(MAX_RESPONSE_BYTES / 2 + 1);
+      let sent = 0;
+      const response = new Response(
+        new ReadableStream({
+          pull(controller) {
+            sent += 1;
+            controller.enqueue(chunk);
+          },
+          cancel: cancelled,
+        }),
+      );
+      vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(response));
+
+      const error = Result.unwrapError(await transport.read(url));
+
+      expect(error).toBeInstanceOf(ResponseTooLargeError);
+      expect(sent).toBeLessThanOrEqual(3);
+      expect(cancelled).toHaveBeenCalled();
+    });
+  });
+
+  it.each([
+    ['text', fetchText],
+    ['bytes', fetchBytes],
+  ] as const)('accepts a %s body of exactly the limit', async (_name, read) => {
+    const body = new Uint8Array(MAX_RESPONSE_BYTES).fill(97);
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(new Response(body)));
+
+    const value = Result.unwrap(await read(url));
+
+    expect(value.length).toBe(MAX_RESPONSE_BYTES);
+  });
+
+  it('aborts the request when the caller signal aborts', async () => {
+    const caller = new AbortController();
+    const reason = new Error('caller cancelled');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(
+        (_input, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+          }),
+      ),
+    );
+
+    const pending = fetchText(url, { signal: caller.signal });
+    caller.abort(reason);
+
+    expect(Result.unwrapError(await pending)).toBe(reason);
   });
 
   it('preserves network errors', async () => {
@@ -137,6 +257,7 @@ describe('http helpers', () => {
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, {
       ...init,
       headers: expect.any(Headers),
+      signal: expect.any(AbortSignal),
     });
     const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
     expect(headers.get('user-agent')).toBe(USER_AGENT);

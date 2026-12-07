@@ -1,3 +1,7 @@
+export const FETCH_TIMEOUT_MS = 30_000;
+
+export const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
+
 export const USER_AGENT = 'manga-rss-bridge/0.1.0';
 
 export const BROWSER_USER_AGENT =

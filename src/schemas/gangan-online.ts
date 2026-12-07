@@ -6,10 +6,10 @@ const chapterSchema = z.object({
 });
 
 const ganganTitleSchema = z.object({
-  titleName: z.string().optional(),
+  titleName: z.string(),
   author: z.string().optional(),
   description: z.string().optional(),
-  chapters: z.array(chapterSchema).optional(),
+  chapters: z.array(chapterSchema),
 });
 
 export type GanganTitle = z.infer<typeof ganganTitleSchema>;

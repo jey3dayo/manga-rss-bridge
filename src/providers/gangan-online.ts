@@ -1,5 +1,4 @@
 import { PROVIDERS } from '../constants/providers.ts';
-import { fallbackFeedTitle } from '../lib/feed-title.ts';
 import { fetchJson, fetchText } from '../lib/http.ts';
 import { Result, type ResultAsync, toError } from '../lib/result.ts';
 import {
@@ -24,7 +23,7 @@ const fetchTitle = (pageUrl: string, encodedTitleId: string): ResultAsync<Gangan
       if (!nextData.buildId) return embedded;
       if (
         Result.isSuccess(embedded) &&
-        embedded.value.chapters?.some(
+        embedded.value.chapters.some(
           ({ id, mainText }) => String(id ?? '').trim() !== '' && !isNextUpdateNotice(mainText),
         )
       ) {
@@ -44,7 +43,7 @@ const isNextUpdateNotice = (mainText: string | undefined): boolean =>
 
 const parseItems = Result.fn({
   try: (title: GanganTitle, link: string): FeedItem[] =>
-    (title.chapters ?? [])
+    title.chapters
       .filter((chapter) => chapter.id !== undefined)
       .filter((chapter) => !isNextUpdateNotice(chapter.mainText))
       .flatMap((chapter) => {
@@ -69,7 +68,7 @@ export const ganganOnlineProvider = createProvider(PROVIDERS.ganganOnline, async
     Result.bind('title', ({ link, encodedTitleId }) => fetchTitle(link, encodedTitleId)),
     Result.bind('items', ({ title, link }) => parseItems(title, link)),
     Result.map(({ title, link, items }) => ({
-      title: title.titleName ?? fallbackFeedTitle(PROVIDERS.ganganOnline.siteName, titleId),
+      title: title.titleName,
       link,
       description: [title.author, title.description ?? ''].filter(Boolean).join('\n'),
       items,

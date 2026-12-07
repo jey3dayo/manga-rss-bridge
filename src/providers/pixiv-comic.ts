@@ -1,6 +1,6 @@
 import { BROWSER_USER_AGENT, HTTP_HEADERS } from '../constants/http.ts';
 import { PROVIDERS } from '../constants/providers.ts';
-import { asAuxiliaryRequest, demoteStatusError, fetchJson, HttpStatusError } from '../lib/http.ts';
+import { asAuxiliaryRequest, demoteStatusError, fetchJson } from '../lib/http.ts';
 import { Result, type ResultAsync, toError } from '../lib/result.ts';
 import {
   pixivComicEpisodesResponseSchema,
@@ -30,13 +30,8 @@ const firstFailureOrAll = (requests: PixivMetadataRequests): ResultAsync<PixivMe
     }, fail);
     requests.episodesResponse.then(async (result) => {
       if (Result.isSuccess(result)) return;
-      const { error } = result;
-      if (error instanceof HttpStatusError && error.status === 404) {
-        const work = await requests.workResponse;
-        resolve(Result.isFailure(work) ? work : Result.fail(demoteStatusError(error)));
-        return;
-      }
-      resolve(result);
+      const work = await requests.workResponse;
+      resolve(Result.isFailure(work) ? work : Result.fail(demoteStatusError(result.error)));
     }, fail);
     Result.sequence({
       workResponse: requests.workResponse,

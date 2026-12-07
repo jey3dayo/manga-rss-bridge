@@ -144,6 +144,18 @@ describe('upstream 404 means a missing work only for the work page itself', () =
     });
 
     it.each([
+      ['work answers first', { status: 404 }, { status: 503, delayMs: 20 }],
+      ['episodes answer first', { status: 404, delayMs: 20 }, { status: 503 }],
+    ])(
+      'answers 404 when the work is missing and the episode list fails with 503 and the %s',
+      async (_name, workRoute, episodesRoute) => {
+        serveUpstream({ [pixivWorkUrl]: workRoute, [pixivEpisodesUrl]: episodesRoute });
+
+        expect(await statusOf('/pixiv-comic/42.xml')).toBe(404);
+      },
+    );
+
+    it.each([
       ['work answers first', work, { status: 404, delayMs: 20 }],
       ['episodes answer first', { ...work, delayMs: 20 }, { status: 404 }],
     ])(

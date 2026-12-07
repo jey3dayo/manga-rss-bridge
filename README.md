@@ -50,7 +50,7 @@ The ファイアCROSS provider reads the series page in newest-first order (`?so
 
 ## Failure behavior
 
-A feed request never returns an empty feed with a 200 status. When the source site answers 404 (the work does not exist), the bridge answers 404 as well. Every other failure — network errors, other upstream statuses, unparsable pages, and pages whose episode list comes back empty (for example after a site redesign or a bot wall served with 200) — answers 502. The bridge never answers 410, because readers such as FreshRSS stop polling feeds that return it.
+A feed request never returns an empty feed with a 200 status. When the source site answers 404 (the work does not exist), the bridge answers 404 as well; this applies only to the work page itself, so a 404 from a later page, chapter list API, or other auxiliary request answers 502. Every other failure — network errors, other upstream statuses, unparsable pages, and pages whose episode list comes back empty (for example after a site redesign or a bot wall served with 200) — answers 502. The bridge never answers 410, because readers such as FreshRSS stop polling feeds that return it.
 
 ## Development
 

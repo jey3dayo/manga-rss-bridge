@@ -91,6 +91,20 @@ describe('MangaONE metadata and protobuf pagination', () => {
     },
   );
 
+  it('decodes chapter ids above 32 bits without sign or wraparound errors', async () => {
+    mockResponses({
+      'https://manga-one.com/viewer/306': mangaOnePage,
+      [mangaOneApiUrl(1)]: mangaOneChapterList([{ id: 3_000_000_000, title: '第3話' }], 1),
+    });
+    expect((await successfulFeed('manga-one', '306')).items).toEqual([
+      {
+        id: '3000000000',
+        title: '第3話',
+        url: 'https://manga-one.com/manga/42/chapter/3000000000',
+      },
+    ]);
+  });
+
   it('fails before requesting chapters when the title id is absent', async () => {
     const fetchMock = mockResponses({
       'https://manga-one.com/viewer/303': '<title>星の旅</title>',
@@ -102,6 +116,33 @@ describe('MangaONE metadata and protobuf pagination', () => {
   it.each([
     ['unterminated varint', new Uint8Array([128]), 'unterminated protobuf varint'],
     ['unsupported wire type', new Uint8Array([15]), 'unsupported protobuf wire type: 7'],
+    [
+      'length varint that wraps negative in 32-bit arithmetic',
+      new Uint8Array([10, 255, 255, 255, 255, 15]),
+      'protobuf length out of range',
+    ],
+    [
+      'negative length that rewinds the parser to the start',
+      new Uint8Array([10, 250, 255, 255, 255, 15]),
+      'protobuf length out of range',
+    ],
+    [
+      'length varint beyond 32 bits',
+      new Uint8Array([10, 128, 128, 128, 128, 16]),
+      'protobuf length out of range',
+    ],
+    [
+      'length larger than the remaining bytes',
+      new Uint8Array([10, 5, 1, 2]),
+      'protobuf length out of range',
+    ],
+    [
+      'varint longer than ten bytes',
+      new Uint8Array([8, ...Array<number>(10).fill(128), 1]),
+      'protobuf varint too long',
+    ],
+    ['truncated fixed64 value', new Uint8Array([9, 1, 2, 3]), 'protobuf length out of range'],
+    ['truncated fixed32 value', new Uint8Array([13, 1, 2]), 'protobuf length out of range'],
   ])('returns a Result for %s in chapter data', async (_name, data, message) => {
     mockResponses({ 'https://manga-one.com/viewer/303': mangaOnePage, [mangaOneApiUrl(1)]: data });
     expect((await failedFeed('manga-one', '303')).message).toBe(message);

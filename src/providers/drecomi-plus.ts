@@ -93,7 +93,7 @@ const queryHashString = (query: {
 
 const queryCandidates = (states: DrecomiPlusDehydratedState[]): DehydratedQuery[] =>
   states.flatMap((state) =>
-    (state.state.queries ?? []).flatMap((query) => {
+    state.state.queries.flatMap((query) => {
       const hash = queryHashString(query);
       const data = query.state?.data;
       if (!hash || data === undefined) return [];
@@ -123,7 +123,7 @@ const collectEpisodes = (candidates: DehydratedQuery[]): Map<string, DrecomiPlus
     if (!hash.includes('episodes')) continue;
     const parsed = parseSchema(drecomiPlusEpisodesDataSchema, data);
     if (!Result.isSuccess(parsed)) continue;
-    for (const item of parsed.value.items ?? []) {
+    for (const item of parsed.value.items) {
       const code = episodeCode(item);
       if (code) episodes.set(code, item);
     }
@@ -171,7 +171,7 @@ const parseItems = (state: DrecomiSeriesState, seriesCode: string): FeedItem[] =
       return [
         {
           id: code,
-          title: episode.name ?? `episode ${code}`,
+          title: episode.name,
           url: `${PROVIDERS.drecomiPlus.baseUrl}/series/${encodeURIComponent(seriesCode)}/episodes/${encodeURIComponent(code)}`,
           ...(date ? { date } : {}),
           ...(episode.thumbnail?.cdn_url ? { thumbnail: episode.thumbnail.cdn_url } : {}),

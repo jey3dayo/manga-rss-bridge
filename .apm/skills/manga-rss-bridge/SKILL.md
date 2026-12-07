@@ -77,7 +77,7 @@ Before editing:
 When adding a provider:
 
 1. Add a Zod schema in `src/schemas/<provider>.ts` for external JSON boundaries, when JSON is used.
-2. Add `src/providers/<provider>.ts` implementing the `Provider` contract.
+2. Add `src/providers/<provider>.ts` using `createProvider` to implement the `Provider` contract, returning `Result<MangaFeed, Error>` and composing fallible steps with byethrow `andThen`/`bind`/`map`.
 3. Register the provider in `src/providers/index.ts`.
 4. Add README examples and policy notes if user-facing behavior changes.
 5. Add focused Vitest coverage for RSS rendering or provider parsing helpers. Prefer fixtures over live network tests.
@@ -109,10 +109,13 @@ Equivalent pnpm scripts exist for fallback:
 ```bash
 pnpm check
 pnpm test
+pnpm test:opml
 pnpm build
-pnpm run format
-pnpm run format:check
-pnpm run lint
+pnpm format
+pnpm format:check
+pnpm format:md
+pnpm lint
+pnpm lint:md
 ```
 
 ## Reference

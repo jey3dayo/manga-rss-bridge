@@ -53,14 +53,83 @@ describe('Gangan ONLINE response branches', () => {
     expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([pageUrl, dataUrl]);
   });
 
-  it('supports optional title data with site and identifier defaults', async () => {
-    mockResponses({ [pageUrl]: nextDataPage({ props: { pageProps: { data: { default: {} } } } }) });
+  it('serves title data that has only the required fields', async () => {
+    mockResponses({
+      [pageUrl]: nextDataPage({
+        props: {
+          pageProps: { data: { default: { titleName: '星の旅', chapters: [{ id: 12 }] } } },
+        },
+      }),
+    });
+
     expect(await successfulFeed('gangan-online', '42')).toEqual({
-      title: 'Gangan ONLINE 42',
+      title: '星の旅',
       link: pageUrl,
       description: '',
-      items: [],
+      items: [{ id: '12', title: 'chapter 12', url: `${pageUrl}/chapter/12` }],
     });
+  });
+
+  it.each([
+    ['titleName', { chapters: [{ id: 12 }] }],
+    ['chapters', { titleName: '星の旅' }],
+    ['both fields', {}],
+  ])(
+    'fails with a schema error when the embedded title lacks %s and there is no build id',
+    async (_name, title) => {
+      const fetchMock = mockResponses({
+        [pageUrl]: nextDataPage({ props: { pageProps: { data: { default: title } } } }),
+      });
+
+      expect((await failedFeed('gangan-online', '42')).name).toBe('ZodError');
+      expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([pageUrl]);
+    },
+  );
+
+  describe('with a build id', () => {
+    const dataUrl = 'https://www.ganganonline.com/_next/data/build-42/title/42.json';
+    const embeddedPage = (title: unknown) =>
+      nextDataPage({
+        buildId: 'build-42',
+        props: { pageProps: { data: { default: title } } },
+      });
+    const endpointBody = (title: unknown) =>
+      JSON.stringify({ pageProps: { data: { default: title } } });
+
+    it.each([
+      ['titleName', { chapters: [{ id: 12, mainText: '第12話' }] }],
+      ['chapters', { titleName: '埋め込みだけの題名' }],
+    ])(
+      'falls back to the data endpoint when the embedded title lacks %s',
+      async (_name, embedded) => {
+        const fetchMock = mockResponses({
+          [pageUrl]: embeddedPage(embedded),
+          [dataUrl]: endpointBody(ganganTitle),
+        });
+
+        const feed = await successfulFeed('gangan-online', '42');
+
+        expect(feed.title).toBe('星の旅');
+        expect(feed.items.map(({ id }) => id)).toEqual(['12', 'chapter/a']);
+        expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([pageUrl, dataUrl]);
+      },
+    );
+
+    it.each([
+      ['titleName', { chapters: [{ id: 12, mainText: '第12話' }] }],
+      ['chapters', { titleName: '星の旅' }],
+    ])(
+      'fails with a schema error when neither the embedded title nor the endpoint has %s',
+      async (_name, title) => {
+        const fetchMock = mockResponses({
+          [pageUrl]: embeddedPage(title),
+          [dataUrl]: endpointBody(title),
+        });
+
+        expect((await failedFeed('gangan-online', '42')).name).toBe('ZodError');
+        expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([pageUrl, dataUrl]);
+      },
+    );
   });
 
   it.each([

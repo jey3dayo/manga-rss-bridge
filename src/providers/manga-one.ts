@@ -58,19 +58,28 @@ const extractCanonical = (html: string): string | undefined => {
   return match?.[1];
 };
 
+const MAX_VARINT_BYTES = 10;
+
 const readVarint = (data: Uint8Array, startOffset: number): [number, number] => {
   let offset = startOffset;
-  let shift = 0;
   let value = 0;
-  while (offset < data.length) {
+  for (let index = 0; index < MAX_VARINT_BYTES; index += 1) {
     const byte = data[offset];
-    if (byte === undefined) break;
+    if (byte === undefined) throw new Error('unterminated protobuf varint');
     offset += 1;
-    value |= (byte & 0x7f) << shift;
+    value += (byte & 0x7f) * 2 ** (7 * index);
+    if (value > Number.MAX_SAFE_INTEGER)
+      throw new Error('protobuf varint exceeds safe integer range');
     if ((byte & 0x80) === 0) return [value, offset];
-    shift += 7;
   }
-  throw new Error('unterminated protobuf varint');
+  throw new Error('protobuf varint too long');
+};
+
+const takeBytes = (data: Uint8Array, offset: number, size: number): Uint8Array => {
+  if (!Number.isSafeInteger(size) || size < 0 || size > data.length - offset) {
+    throw new Error('protobuf length out of range');
+  }
+  return data.slice(offset, offset + size);
 };
 
 const readFields = (data: Uint8Array): ProtobufField[] => {
@@ -79,23 +88,21 @@ const readFields = (data: Uint8Array): ProtobufField[] => {
   while (offset < data.length) {
     const [key, keyOffset] = readVarint(data, offset);
     offset = keyOffset;
-    const field = key >> 3;
-    const wireType = key & 7;
+    const field = Math.floor(key / 8);
+    const wireType = key % 8;
     if (wireType === 0) {
       const [value, nextOffset] = readVarint(data, offset);
       fields.push({ field, wireType, value });
       offset = nextOffset;
-    } else if (wireType === 1) {
-      fields.push({ field, wireType, value: data.slice(offset, offset + 8) });
-      offset += 8;
+    } else if (wireType === 1 || wireType === 5) {
+      const size = wireType === 1 ? 8 : 4;
+      fields.push({ field, wireType, value: takeBytes(data, offset, size) });
+      offset += size;
     } else if (wireType === 2) {
       const [size, valueOffset] = readVarint(data, offset);
       offset = valueOffset;
-      fields.push({ field, wireType, value: data.slice(offset, offset + size) });
+      fields.push({ field, wireType, value: takeBytes(data, offset, size) });
       offset += size;
-    } else if (wireType === 5) {
-      fields.push({ field, wireType, value: data.slice(offset, offset + 4) });
-      offset += 4;
     } else {
       throw new Error(`unsupported protobuf wire type: ${wireType}`);
     }

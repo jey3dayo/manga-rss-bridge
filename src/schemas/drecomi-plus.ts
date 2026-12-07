@@ -8,9 +8,9 @@ const episodeThumbnailSchema = z
 
 const drecomiPlusEpisodeSchema = z
   .object({
-    code: z.union([z.string(), z.number()]).nullable().optional(),
-    name: z.string().optional(),
-    episode_number: z.union([z.number(), z.string()]).optional(),
+    code: z.union([z.string(), z.number()]).nullable(),
+    name: z.string(),
+    episode_number: z.union([z.number(), z.string()]),
     publish_at: z.string().optional(),
     sale_start_at: z.string().optional(),
     thumbnail: episodeThumbnailSchema.optional(),
@@ -28,7 +28,7 @@ export const drecomiPlusSeriesDetailSchema = z
 
 export const drecomiPlusEpisodesDataSchema = z
   .object({
-    items: z.array(drecomiPlusEpisodeSchema).optional(),
+    items: z.array(drecomiPlusEpisodeSchema),
   })
   .passthrough();
 
@@ -49,7 +49,7 @@ export const drecomiPlusDehydratedStateSchema = z
   .object({
     state: z
       .object({
-        queries: z.array(drecomiPlusDehydratedQuerySchema).optional(),
+        queries: z.array(drecomiPlusDehydratedQuerySchema),
         mutations: z.unknown(),
       })
       .passthrough(),

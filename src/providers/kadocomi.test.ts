@@ -23,7 +23,10 @@ describe('Kadocomi optional metadata and validation', () => {
     [{ work: { title: '星の旅', catchphrase: '', description: '作品紹介' } }, '星の旅', ''],
   ])('preserves nullish metadata defaults for %j', async (data, title, description) => {
     mockResponses({
-      'https://comic-walker.com/api/contents/details/work?workCode=42': JSON.stringify(data),
+      'https://comic-walker.com/api/contents/details/work?workCode=42': JSON.stringify({
+        ...data,
+        firstEpisodes: { result: [] },
+      }),
     });
     expect(await successfulFeed('kadocomi', '42')).toEqual({
       title,
@@ -40,6 +43,32 @@ describe('Kadocomi optional metadata and validation', () => {
       }),
     });
     expect((await failedFeed('kadocomi', '42')).name).toBe('ZodError');
+  });
+});
+
+describe('Kadocomi required upstream fields', () => {
+  const workUrl = 'https://comic-walker.com/api/contents/details/work?workCode=42';
+
+  it.each([
+    ['firstEpisodes', {}],
+    ['firstEpisodes.result', { firstEpisodes: {} }],
+    ['an episode code', { firstEpisodes: { result: [{ title: '第1話' }] } }],
+  ])('fails the feed when %s is missing', async (_name, body) => {
+    mockResponses({ [workUrl]: JSON.stringify(body) });
+    expect((await failedFeed('kadocomi', '42')).name).toBe('ZodError');
+  });
+
+  it('keeps serving when only optional episode fields are missing', async () => {
+    mockResponses({
+      [workUrl]: JSON.stringify({ firstEpisodes: { result: [{ code: 'EP001' }] } }),
+    });
+    expect((await successfulFeed('kadocomi', '42')).items).toEqual([
+      {
+        id: 'EP001',
+        title: 'episode EP001',
+        url: 'https://comic-walker.com/detail/42/episodes/EP001?episodeType=latest',
+      },
+    ]);
   });
 });
 

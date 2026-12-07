@@ -7,7 +7,7 @@ import {
 import { PROVIDERS } from '../constants/providers.ts';
 import { requireFeedItems } from '../lib/feed.ts';
 import { titleBeforeSeparator } from '../lib/feed-title.ts';
-import { fetchText } from '../lib/http.ts';
+import { asAuxiliaryRequest, fetchText } from '../lib/http.ts';
 import { absoluteUrl, extractBlocksByClass, extractMetaContent, stripTags } from '../lib/html.ts';
 import { Result, toError } from '../lib/result.ts';
 import type { FeedItem } from '../types/feed.ts';
@@ -72,7 +72,7 @@ const fetchRemainingPages = async (
   const pages: string[] = [];
   const maxPage = Math.min(lastPage, MAX_PAGES);
   for (let page = 2; page <= maxPage; page += 1) {
-    const result = await fetchText(pageUrl(seriesId, page), init);
+    const result = await asAuxiliaryRequest(fetchText(pageUrl(seriesId, page), init));
     if (Result.isFailure(result)) return result;
     pages.push(result.value);
   }

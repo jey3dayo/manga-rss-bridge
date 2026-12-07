@@ -201,7 +201,6 @@ describe('provider Result flow', () => {
       pendingUrl: pixivEpisodesUrl,
       pendingBody: { data: { episodes: [] } },
     },
-    { failedUrl: pixivEpisodesUrl, pendingUrl: pixivWorkUrl, pendingBody: pixivWork },
   ])(
     'returns a failure from $failedUrl while the other request is pending',
     async ({ failedUrl, pendingUrl, pendingBody }) => {
@@ -226,6 +225,26 @@ describe('provider Result flow', () => {
       }
     },
   );
+});
+
+describe('episode list failure', () => {
+  it('keeps the episode list failure when the work request succeeds afterwards', async () => {
+    const failure = new Error('episodes request failed');
+    const pending = Promise.withResolvers<Response>();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async (input) => {
+        if (String(input) === pixivEpisodesUrl) throw failure;
+        if (String(input) === pixivWorkUrl) return pending.promise;
+        throw new Error(`Unexpected request: ${String(input)}`);
+      }),
+    );
+
+    const feed = pixivComicProvider.fetchFeed('42');
+    pending.resolve(new Response(JSON.stringify(pixivWork)));
+
+    expect(Result.unwrapError(await feed)).toBe(failure);
+  });
 });
 
 describe('Pixiv Comic required upstream fields', () => {

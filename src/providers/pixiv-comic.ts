@@ -1,6 +1,6 @@
 import { BROWSER_USER_AGENT, HTTP_HEADERS } from '../constants/http.ts';
 import { PROVIDERS } from '../constants/providers.ts';
-import { fetchJson } from '../lib/http.ts';
+import { asAuxiliaryRequest, demoteStatusError, fetchJson } from '../lib/http.ts';
 import { Result, type ResultAsync, toError } from '../lib/result.ts';
 import {
   pixivComicEpisodesResponseSchema,
@@ -25,12 +25,18 @@ type PixivMetadataRequests = {
 const firstFailureOrAll = (requests: PixivMetadataRequests): ResultAsync<PixivMetadata, Error> =>
   new Promise((resolve) => {
     const fail = (error: unknown) => resolve(Result.fail(toError(error)));
-    for (const request of Object.values(requests)) {
-      request.then((result) => {
-        if (Result.isFailure(result)) resolve(result);
-      }, fail);
-    }
-    Result.sequence(requests).then(resolve, fail);
+    requests.workResponse.then((result) => {
+      if (Result.isFailure(result)) resolve(result);
+    }, fail);
+    requests.episodesResponse.then(async (result) => {
+      if (Result.isSuccess(result)) return;
+      const work = await requests.workResponse;
+      resolve(Result.isFailure(work) ? work : Result.fail(demoteStatusError(result.error)));
+    }, fail);
+    Result.sequence({
+      workResponse: requests.workResponse,
+      episodesResponse: asAuxiliaryRequest(requests.episodesResponse),
+    }).then(resolve, fail);
   });
 
 const fetchMetadata = (workId: string): ResultAsync<PixivMetadata, Error> => {

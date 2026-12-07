@@ -1,5 +1,62 @@
 import { describe, expect, it } from 'vitest';
-import { extractBlocksByClass, extractMetaContent, extractTitle, stripTags } from './html.ts';
+import {
+  decodeHtml,
+  extractBlocksByClass,
+  extractMetaContent,
+  extractTitle,
+  stripTags,
+} from './html.ts';
+
+describe('decodeHtml', () => {
+  it('keeps decoding the named references it already supported', () => {
+    expect(decodeHtml('&lt;b&gt; &quot;a&quot; &#39;b&#39; &apos;c&apos; &amp;')).toBe(
+      "<b> \"a\" 'b' 'c' &",
+    );
+  });
+
+  it.each([
+    ['decimal', '&#65;&#12354;', 'Aあ'],
+    ['decimal outside the BMP', '&#128512;', '😀'],
+    ['lowercase hexadecimal', '&#x41;&#x3042;', 'Aあ'],
+    ['uppercase hexadecimal', '&#X1F600;&#x3A9;', '😀Ω'],
+    ['leading zeros', '&#0000065;', 'A'],
+    ['tab and newline', 'a&#9;b&#10;c', 'a\tb\nc'],
+  ])('decodes %s numeric references', (_name, input, expected) => {
+    expect(decodeHtml(input)).toBe(expected);
+  });
+
+  it('decodes &nbsp; to a no-break space', () => {
+    expect(decodeHtml('第1話&nbsp;前編')).toBe('第1話\u00a0前編');
+  });
+
+  it.each([
+    ['null', '&#0;'],
+    ['a C0 control character', '&#1;&#x1F;'],
+    ['a surrogate', '&#xD800;&#55357;'],
+    ['a noncharacter that XML forbids', '&#xFFFE;&#xFFFF;'],
+    ['a code point above U+10FFFF', '&#1114112;&#x110000;'],
+    ['an overlong number', '&#99999999999;&#x1234567;'],
+    ['more digits than allowed for a valid decimal number', '&#00000065;'],
+    ['more digits than allowed for a valid hexadecimal number', '&#x0000041;'],
+    ['a missing semicolon', '&#65 &#x41'],
+    ['no digits', '&#;&#x;'],
+    ['non-hexadecimal digits', '&#xZZ;'],
+    ['an unknown name', '&unknown;'],
+  ])('leaves %s untouched instead of throwing', (_name, input) => {
+    expect(decodeHtml(input)).toBe(input);
+  });
+
+  it('does not decode an escaped reference twice', () => {
+    expect(decodeHtml('&amp;#65; &amp;lt; &amp;nbsp;')).toBe('&#65; &lt; &nbsp;');
+  });
+
+  it('decodes numeric references in titles and meta content', () => {
+    expect(extractTitle('<title>星&#12398;旅&nbsp;&#x7b2c;1話</title>')).toBe('星の旅 第1話');
+    expect(
+      extractMetaContent('<meta property="og:title" content="夜&#x7A7A;&#12398;旅" />', 'og:title'),
+    ).toBe('夜空の旅');
+  });
+});
 
 describe('stripTags', () => {
   it('removes script contents, not just the tags', () => {

@@ -69,17 +69,17 @@ describe('MangaONE metadata and protobuf pagination', () => {
   });
 
   it.each([
-    ['310', '{"title_id":42}'],
+    ['chapter/9', '{"title_id":42}'],
     ['311', '{\\"title_id\\":42}'],
   ])('reads an embedded title id for chapter %s', async (identifier, html) => {
     mockResponses({
-      [`https://manga-one.com/viewer/${identifier}`]: html,
+      [`https://manga-one.com/viewer/${encodeURIComponent(identifier)}`]: html,
       [mangaOneApiUrl(1)]: mangaOneChapterList([{ id: 7, title: '第7話' }], 1),
     });
     expect(await successfulFeed('manga-one', identifier)).toEqual({
       title: `マンガワン ${identifier}`,
       description: '',
-      link: `https://manga-one.com/manga/42/chapter/${identifier}`,
+      link: `https://manga-one.com/manga/42/chapter/${encodeURIComponent(identifier)}`,
       items: [{ id: '7', title: '第7話', url: 'https://manga-one.com/manga/42/chapter/7' }],
     });
   });

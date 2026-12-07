@@ -16,8 +16,7 @@ export const mangaboxProvider = createHtmlListProvider({
     `${PROVIDERS.mangabox.baseUrl}/reader/${encodeURIComponent(readerId)}/episodes/all/`,
   itemClass: '_episodes__item',
   linkPattern: /<a[^>]+href=["']([^"']*\/reader\/[^"']+\/episodes\/[^"']+)["'][^>]*>/i,
-  titlePattern:
-    /<div[^>]+class=["'][^"']*_volume_[^"']*["'][^>]*>([\s\S]*?)<\/div>|<span[^>]*>([\s\S]*?)<\/span>/i,
+  titlePattern: /<p[^>]+class=["'][^"']*_volume_[^"']*["'][^>]*>([\s\S]*?)<\/p>/i,
   thumbnailPattern: /<img[^>]+src=["']([^"']+)["'][^>]*>/i,
   cleanItemTitle: cleanAccessLabel,
   feedTitle: (html, identifier) =>

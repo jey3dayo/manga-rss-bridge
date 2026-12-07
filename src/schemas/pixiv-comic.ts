@@ -6,8 +6,8 @@ const pixivEpisodeSchema = z.object({
   id: pixivIdSchema,
   numbering_title: z.string().optional(),
   sub_title: z.string().optional(),
-  read_start_at: z.number().int().positive().nullable().optional(),
-  viewer_path: z.string().optional(),
+  read_start_at: z.number().int().positive().nullable(),
+  viewer_path: z.string(),
 });
 
 export const pixivComicWorkResponseSchema = z.object({

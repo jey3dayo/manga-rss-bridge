@@ -227,3 +227,70 @@ describe('provider Result flow', () => {
     },
   );
 });
+
+describe('Pixiv Comic required upstream fields', () => {
+  const episode = {
+    id: 202,
+    numbering_title: '第2話',
+    sub_title: '旅立ち',
+    read_start_at: 1790910000000,
+    viewer_path: '/viewer/stories/202',
+  };
+  const serve = (work: unknown, rows: unknown[]) =>
+    mockResponses({
+      [pixivWorkUrl]: JSON.stringify(work),
+      [pixivEpisodesUrl]: JSON.stringify({ data: { episodes: rows } }),
+    });
+  const without = (field: string) =>
+    Object.fromEntries(Object.entries(episode).filter(([key]) => key !== field));
+
+  it.each(['viewer_path', 'read_start_at'])(
+    'fails the feed instead of dropping the episode when %s is missing',
+    async (field) => {
+      serve(pixivWork, [
+        { state: 'readable', episode },
+        { state: 'readable', episode: { ...without(field), id: 203 } },
+      ]);
+
+      expect((await failedFeed('pixiv-comic', '42')).name).toBe('ZodError');
+    },
+  );
+
+  it('fails the feed when an episode that is not readable loses its viewer_path', async () => {
+    serve(pixivWork, [
+      { state: 'readable', episode },
+      { state: 'login_required', message: 'ログインが必要です', episode: without('viewer_path') },
+    ]);
+
+    expect((await failedFeed('pixiv-comic', '42')).name).toBe('ZodError');
+  });
+
+  it('keeps skipping an episode whose read_start_at is null', async () => {
+    serve(pixivWork, [
+      { state: 'readable', episode },
+      { state: 'readable', episode: { ...episode, id: 203, read_start_at: null } },
+    ]);
+
+    expect((await successfulFeed('pixiv-comic', '42')).items.map(({ id }) => id)).toEqual(['202']);
+  });
+
+  it('serves a feed without author, message, episode body for unpublished rows, or either title part', async () => {
+    serve(pixivWork, [
+      { state: 'readable', episode: without('sub_title') },
+      {
+        state: 'readable',
+        episode: { ...without('numbering_title'), id: 203, viewer_path: '/viewer/stories/203' },
+      },
+      { state: 'not_publishing', message: '非公開エピソード' },
+      { state: 'login_required', message: 'ログインが必要です', episode: { ...episode, id: 204 } },
+    ]);
+
+    const feed = await successfulFeed('pixiv-comic', '42');
+
+    expect(feed.description).toBe('');
+    expect(feed.items.map(({ id, title }) => [id, title])).toEqual([
+      ['202', '第2話'],
+      ['203', '旅立ち'],
+    ]);
+  });
+});

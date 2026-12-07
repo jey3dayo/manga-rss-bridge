@@ -4,5 +4,5 @@ export const mangaOnePageMetadataSchema = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
   canonical: z.string().optional(),
-  titleId: z.number().optional(),
+  titleId: z.number(),
 });

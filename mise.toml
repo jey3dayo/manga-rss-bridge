@@ -17,7 +17,7 @@ description = "Format all files"
 depends = ["format:biome", "format:md"]
 
 [tasks."format:check"]
-description = "Check formatting"
+description = "Check formatting and Markdown lint"
 depends = ["format:biome:check", "lint:md"]
 
 [tasks.lint]

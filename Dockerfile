@@ -1,6 +1,6 @@
 FROM node:26-alpine AS deps
 WORKDIR /app
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install -g pnpm@12.16.1 && CI=true pnpm install --frozen-lockfile
 
 FROM node:26-alpine AS build
@@ -13,7 +13,7 @@ FROM node:26-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install -g pnpm@12.16.1 && CI=true pnpm install --prod --frozen-lockfile
 COPY --from=build /app/dist ./dist
 EXPOSE 8080

@@ -88,6 +88,11 @@ excluding tests and fixtures. Both pnpm and mise use `scripts/build.mts`, includ
 Use `mise run ci` for the full format, lint, typecheck, service test,
 OPML test, and build gate. Install dependencies first with
 `mise exec -- pnpm install --frozen-lockfile`.
+
+On macOS, run it as `TMPDIR=/private/tmp mise run ci`; otherwise the build test
+fails on the `/var` versus `/private/var` temp path spelling. If
+`ERR_PNPM_VERIFY_DEPS_BEFORE_RUN` appears after updating `main`, run
+`mise exec -- pnpm install --frozen-lockfile` again.
 Pull requests run this same aggregate gate in the read-only CI workflow.
 Stale or missing dependencies fail before scripts run. Run the explicit install
 command above after a dependency change; quality gates do not implicitly install

@@ -9,7 +9,7 @@ This file is the short repository-local workflow guide for agents.
 - Prefer existing files and local patterns. Keep changes scoped to the requested task.
 - Default type verification before finishing: `mise run check`.
 - Use `mise run ci` when broad confidence, PR handoff, release, or build-output validation matters.
-- If mise is unavailable, fall back to the matching `pnpm` scripts.
+- If mise is unavailable, fall back to the matching `pnpm` scripts. Note the scope differs: mise `format`/`format:check`/`lint` cover Biome plus Markdown, while the same-named pnpm scripts are Biome-only, so add `pnpm run format:md` / `pnpm run lint:md` as needed. There is no pnpm `ci` script; run `pnpm run format:check`, `pnpm run lint`, `pnpm run lint:md`, `pnpm run check`, `pnpm run test`, `pnpm run test:opml`, and `pnpm run build` instead.
 - If a configured external notification tool is unavailable in the current agent runtime, report that limitation instead of blocking the task.
 
 ## Source Of Truth
@@ -64,7 +64,7 @@ When adding a provider:
 3. Register it in `src/providers/index.ts`.
 4. Add README examples and policy notes if user-facing behavior changes.
 5. Add focused Vitest coverage for RSS rendering or provider parsing helpers. Prefer fixtures over live network tests.
-6. Run `mise run ci`, or the equivalent `pnpm` scripts if mise is unavailable.
+6. Run `mise run ci`, or the equivalent `pnpm` script sequence listed under First Actions if mise is unavailable.
 
 ## Task Tracking
 

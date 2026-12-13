@@ -48,3 +48,6 @@ Pixivコミック作品ページから公開されている作品・話数メタ
 
 - 空配列の扱い：設計では「空配列はスキーマ検証でエラー」としたが、現行の `src/schemas/pixiv-comic.ts` は `episodes` に最小件数を設けず空配列を許容する。空フィードは `src/app.ts` の共通 HTTP ハンドラ層で 502 にしている。
 - 作品IDの検証層：設計では「ルート境界で検証」としたが、現行のルート層（`src/app.ts`）は空文字判定のみで、正の整数パターン（`/^[1-9]\d*$/`）の検証はプロバイダー層（`src/providers/pixiv-comic.ts`）で行っている。
+- 欠落・null の扱い：`author`/`numbering_title`/`sub_title`/`message`（optional）・`episode`（nullish）・`read_start_at: null`（nullable）はスキーマエラーにならず、既定値化または行スキップされる。
+- `viewer_path`：任意の相対パス結合ではなく、`/viewer/stories/${episodeId}` との完全一致のみ許可する。
+- 不正な作品IDの応答：プロバイダー層で検証するため、404/400 ではなく共通ハンドラ層で HTTP 502 を返す。

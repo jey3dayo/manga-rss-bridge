@@ -4,7 +4,7 @@ import { requireFeedItems } from '../lib/feed.ts';
 import { normalizeSiteWrappedTitle } from '../lib/feed-title.ts';
 import { fetchText } from '../lib/http.ts';
 import { decodeHtml } from '../lib/html.ts';
-import { Result, toError } from '../lib/result.ts';
+import { Result } from '../lib/result.ts';
 import type { MangaFeed } from '../types/feed.ts';
 import { createProvider } from './create-provider.ts';
 

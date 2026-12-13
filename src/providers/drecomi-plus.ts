@@ -7,7 +7,7 @@ import {
 import { PROVIDERS } from '../constants/providers.ts';
 import { fallbackFeedTitle } from '../lib/feed-title.ts';
 import { fetchText } from '../lib/http.ts';
-import { Result, toError } from '../lib/result.ts';
+import { Result } from '../lib/result.ts';
 import {
   drecomiPlusDehydratedStateSchema,
   drecomiPlusEpisodesDataSchema,
@@ -188,7 +188,8 @@ const browserHeaders = {
 
 export const drecomiPlusProvider = createProvider(PROVIDERS.drecomiPlus, async (identifier) => {
   const seriesCode = identifier.trim();
-  if (!seriesCode) throw new Error(`drecomi-plus series code is empty: ${identifier}`);
+  if (!seriesCode)
+    return Result.fail(new Error(`drecomi-plus series code is empty: ${identifier}`));
   return Result.pipe(
     Result.succeed({
       seriesCode,

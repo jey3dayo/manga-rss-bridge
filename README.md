@@ -1,10 +1,7 @@
 # manga-rss-bridge
 
-Self-hosted RSS bridge for manga chapter feeds.
-
-This project turns public manga work/chapter metadata into RSS feeds that can be
-subscribed to from readers such as FreshRSS. It is intended for personal,
-self-hosted use.
+This unofficial, self-hosted bridge turns public manga work and chapter metadata
+into RSS feeds for personal use with readers such as FreshRSS.
 
 ## Supported Providers
 
@@ -22,23 +19,7 @@ self-hosted use.
 - pixivコミック: `/pixiv-comic/<work-id>.xml`
 - コロナEX: `/corona-ex/<comic-id>.xml`
 
-Examples:
-
-```text
-http://localhost:8080/gangan-online/2061.xml
-http://localhost:8080/kadocomi/KC_000733_S.xml
-http://localhost:8080/comic-days/10834108156754578626.xml
-http://localhost:8080/drecomi-plus/CD00035.xml
-http://localhost:8080/yanmaga/%E3%81%AD%E3%81%9A%E3%81%BF%E3%81%AE%E5%88%9D%E6%81%8B.xml
-http://localhost:8080/manga-one/157056.xml
-http://localhost:8080/gaugau/5f500f137765618260000000.xml
-http://localhost:8080/firecross/331.xml
-http://localhost:8080/jump-rookie/zGZPbQ9GPgM.xml
-http://localhost:8080/hayacomic/a947a3d0ec0a1.xml
-http://localhost:8080/mangabox/251785.xml
-http://localhost:8080/pixiv-comic/8789.xml
-http://localhost:8080/corona-ex/20000000054623.xml
-```
+See [Provider Routes](.apm/skills/manga-rss-bridge/references/usage.md#provider-routes) for a complete example URL for each provider.
 
 The ドリコミ＋ provider reads publicly embedded series/episode listing metadata from the series page only. It links to the official episode pages and does not fetch episode text, paid content, or login-required data; the site may change its Next.js payload shape.
 
@@ -85,18 +66,15 @@ and tests. Service tests live beside their implementation as `*.test.ts`;
 `pnpm build` first cleans the project’s `dist/`, then emits only the service,
 excluding tests and fixtures. Both pnpm and mise use `scripts/build.mts`, including on Windows.
 
-Use `mise run ci` for the full format, lint, typecheck, service test,
-OPML test, and build gate. Install dependencies first with
-`mise exec -- pnpm install --frozen-lockfile`.
+Install dependencies with `mise exec -- pnpm install --frozen-lockfile` before
+running `mise run ci`. The read-only pull request workflow runs the same gate:
+format, lint, typecheck, service tests, OPML tests, and build. The parallel
+formatter and linter tasks never install packages. Missing or stale dependencies
+stop scripts before they run; repeat the install after dependency changes or
+if you see `ERR_PNPM_VERIFY_DEPS_BEFORE_RUN` after updating `main`.
 
-On macOS, run it as `TMPDIR=/private/tmp mise run ci`; otherwise the build test
-fails on the `/var` versus `/private/var` temp path spelling. If
-`ERR_PNPM_VERIFY_DEPS_BEFORE_RUN` appears after updating `main`, run
-`mise exec -- pnpm install --frozen-lockfile` again.
-Pull requests run this same aggregate gate in the read-only CI workflow.
-Stale or missing dependencies fail before scripts run. Run the explicit install
-command above after a dependency change; quality gates do not implicitly install
-packages from parallel formatter or linter tasks.
+On macOS, use `TMPDIR=/private/tmp mise run ci` to avoid a build test failure
+caused by the `/var` and `/private/var` spellings of the temporary path.
 
 ### Diagnosing a slow CI gate
 
@@ -156,7 +134,5 @@ docker run --rm -p 8080:8080 ghcr.io/jey3dayo/manga-rss-bridge:latest
 
 ## Policy
 
-This is an unofficial bridge. It does not bypass authentication, paid content,
-DRM, or access controls. It only emits RSS from publicly available work/chapter
-metadata. Users are responsible for respecting each source site's terms and for
-setting reasonable fetch intervals.
+The bridge uses only public metadata. It does not bypass authentication, paid content,
+DRM, or access controls. Respect each source site's terms and set reasonable fetch intervals.

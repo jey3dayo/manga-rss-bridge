@@ -21,17 +21,22 @@ into RSS feeds for personal use with readers such as FreshRSS.
 
 See [Provider Routes](.apm/skills/manga-rss-bridge/references/usage.md#provider-routes) for a complete example URL for each provider.
 
-The ドリコミ＋ provider reads publicly embedded series/episode listing metadata from the series page only. It links to the official episode pages and does not fetch episode text, paid content, or login-required data; the site may change its Next.js payload shape.
+These providers link to the official episodes or viewer without fetching chapter text, images, paid content, or login-only previews:
 
-The pixivコミック provider reads publicly exposed work and episode metadata only. It links to the official viewer and does not fetch episode text, images, or login-required preview data; Pixiv may change its undocumented web API.
+- **ドリコミ＋** reads series and episode listings embedded in the series page.
+- **pixivコミック** reads public work and episode metadata from an undocumented API.
+- **コロナEX** reads only the latest episode from the comic page’s `__NEXT_DATA__` because the full list requires authentication. The feed contains one item, so a reader can miss episodes published between polls.
 
-The コロナEX provider reads the publicly embedded `__NEXT_DATA__` payload of the comic page and emits a single item for the latest episode, because the site's full episode list is only available through its authenticated web API. A new item appears when the latest episode changes; if two episodes are published between two reader polls, the earlier one is not emitted. It links to the official episode page and does not fetch episode text, images, paid content, or login-required data. If the page payload, the comic metadata, or the latest episode cannot be parsed, the provider fails the feed request instead of returning an empty feed; the site may change its Next.js payload shape.
+Changes to the Next.js payloads used by ドリコミ＋ and コロナEX or to the pixivコミック API can break these feeds.
 
-The ファイアCROSS provider reads the series page in newest-first order (`?sort=latest`) and fetches up to 50 pages, because the default oldest-first first page alone would pin the feed to the earliest episodes forever. Episode entries no longer expose per-episode links, so each item is identified by the episode ID in the listing (`data-id`), which forms the last component of the RSS GUID (`firecross:<series-id>:<episode-id>`). Each item links to the series page anchor `#ep<episode-id>`. If any page fails to load or lists no episodes, the provider fails the feed request instead of returning a partial feed.
+**ファイアCROSS** fetches up to 50 pages newest first (`?sort=latest`) so the default oldest-first order does not hide new episodes. The listing provides an episode ID (`data-id`) rather than a direct link. Each item uses `firecross:<series-id>:<episode-id>` as its GUID and links to the series page at `#ep<episode-id>`. A failed or empty page fails the request rather than producing a partial feed.
 
 ## Failure behavior
 
-A feed request never returns an empty feed with a 200 status. When the source site answers 404 (the work does not exist), the bridge answers 404 as well; this applies only to the work page itself, so a 404 from a later page, chapter list API, or other auxiliary request answers 502. Every other failure — network errors, other upstream statuses, unparsable pages, and pages whose episode list comes back empty (for example after a site redesign or a bot wall served with 200) — answers 502. The bridge never answers 410, because readers such as FreshRSS stop polling feeds that return it.
+- **404**: An unknown provider, missing identifier, or missing lowercase `.xml` suffix fails before any upstream request. A 404 from the primary work page or work metadata endpoint also returns 404.
+- **502**: A 404 from an auxiliary request (such as a later page or episode list) returns 502, as do other upstream errors, network failures, invalid data, and empty episode lists. Even a 200 response from a bot wall or redesigned site can fail parsing.
+
+The bridge never serves an empty feed with 200 or returns 410. Readers such as FreshRSS may stop polling after a 410.
 
 ## Development
 
@@ -98,7 +103,8 @@ verified there.
 
 ## FreshRSS OPML
 
-The bundled generator creates an OPML file for one manga title. It defaults to
+The bundled generator creates an OPML file for one title. It supports only
+`gangan-online`, `yanmaga`, `pixiv-comic`, and `corona-ex`. It defaults to
 this user's `Comic - Manga RSS` category. Use `--category changedetection.io`
 only when quarantine is explicitly requested; other setups can pass their own
 category. Generating a file does not change existing FreshRSS feeds or categories.

@@ -60,6 +60,17 @@ const headerInputs: { name: string; headers: () => NonNullable<RequestInit['head
   },
 ];
 
+const stubPendingFetch = () =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    ),
+  );
+
 describe('http helpers', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -123,15 +134,7 @@ describe('http helpers', () => {
 
     it('fails with a timeout error when the upstream never answers', async () => {
       const { controller, timeout } = timeoutController();
-      vi.stubGlobal(
-        'fetch',
-        vi.fn<typeof fetch>(
-          (_input, init) =>
-            new Promise((_resolve, reject) => {
-              init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
-            }),
-        ),
-      );
+      stubPendingFetch();
 
       const pending = transport.read(url);
       expireTimeout(controller);
@@ -174,15 +177,7 @@ describe('http helpers', () => {
     it('keeps a caller timeout reason instead of reporting the HTTP timeout', async () => {
       const reason = new DOMException('caller timed out', 'TimeoutError');
       const caller = new AbortController();
-      vi.stubGlobal(
-        'fetch',
-        vi.fn<typeof fetch>(
-          (_input, init) =>
-            new Promise((_resolve, reject) => {
-              init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
-            }),
-        ),
-      );
+      stubPendingFetch();
 
       const pending = transport.read(url, { signal: caller.signal });
       caller.abort(reason);
@@ -240,15 +235,7 @@ describe('http helpers', () => {
   it('aborts the request when the caller signal aborts', async () => {
     const caller = new AbortController();
     const reason = new Error('caller cancelled');
-    vi.stubGlobal(
-      'fetch',
-      vi.fn<typeof fetch>(
-        (_input, init) =>
-          new Promise((_resolve, reject) => {
-            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
-          }),
-      ),
-    );
+    stubPendingFetch();
 
     const pending = fetchText(url, { signal: caller.signal });
     caller.abort(reason);

@@ -116,28 +116,23 @@ describe('FreshRSS OPML generator', () => {
     }
   });
 
-  it('reports invalid arguments with exit 2 and no stack trace or partial output', () => {
-    const cases: [string[], string][] = [
-      [['--title-id', '2061'], '--feed-title is required'],
-      [['--feed-title', '作品'], '--title-id or --slug is required'],
-      [['--provider', 'pixiv-comic', '--feed-title', '作品'], '--work-id is required'],
-      [['--work-id', '8789', '--feed-title', '作品'], '--work-id is only supported'],
-      [[...pixivArgs, '--work-id', '0008789'], 'positive decimal integer'],
-      [
-        ['--provider', 'unknown', '--title-id', '1', '--feed-title', '作品'],
-        'unsupported provider',
-      ],
-      [[...pixivArgs, '--unknown'], 'Unknown option'],
-      [[...pixivArgs, '--output'], 'argument missing'],
-      [[...pixivArgs, 'unexpected'], 'Unexpected argument'],
-    ];
-    for (const [args, message] of cases) {
-      const result = run(args);
-      expect(result.status, result.stderr).toBe(2);
-      expect(result.stdout).toBe('');
-      expect(result.stderr).toContain(message);
-      expect(result.stderr).not.toContain('at main');
-    }
+  const invalidArgs: [string[], string][] = [
+    [['--title-id', '2061'], '--feed-title is required'],
+    [['--feed-title', '作品'], '--title-id or --slug is required'],
+    [['--provider', 'pixiv-comic', '--feed-title', '作品'], '--work-id is required'],
+    [['--work-id', '8789', '--feed-title', '作品'], '--work-id is only supported'],
+    [[...pixivArgs, '--work-id', '0008789'], 'positive decimal integer'],
+    [['--provider', 'unknown', '--title-id', '1', '--feed-title', '作品'], 'unsupported provider'],
+    [[...pixivArgs, '--unknown'], 'Unknown option'],
+    [[...pixivArgs, '--output'], 'argument missing'],
+    [[...pixivArgs, 'unexpected'], 'Unexpected argument'],
+  ];
+  it.each(invalidArgs)('rejects invalid CLI arguments: %s', (args, message) => {
+    const result = run(args);
+    expect(result.status, result.stderr).toBe(2);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain(message);
+    expect(result.stderr).not.toContain('at main');
   });
 
   it('shows help without requiring identifiers', () => {

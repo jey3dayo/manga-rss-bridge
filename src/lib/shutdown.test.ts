@@ -2,7 +2,7 @@ import { Agent, createServer, get, type IncomingMessage, type Server } from 'nod
 import type { AddressInfo } from 'node:net';
 import { Server as NetServer } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createShutdownHandler, trackConnections } from './shutdown.ts';
+import { type ConnectionTracker, createShutdownHandler, trackConnections } from './shutdown.ts';
 
 const timeoutMs = 20_000;
 
@@ -136,6 +136,18 @@ describe('connection tracking with a real HTTP server', () => {
     return { server, tracker, url };
   };
 
+  const setupShutdown = (server: Server, tracker: ConnectionTracker) => {
+    const exit = vi.fn<(code: number) => void>();
+    const shutdown = createShutdownHandler(
+      {
+        ...tracker,
+        stopListening: (callback) => NetServer.prototype.close.call(server, callback),
+      },
+      { timeoutMs, exit },
+    );
+    return { exit, shutdown };
+  };
+
   const request = (url: string, agent?: Agent) =>
     new Promise<IncomingMessage>((resolve, reject) => {
       get(url, { agent }, resolve).on('error', reject);
@@ -198,14 +210,7 @@ describe('connection tracking with a real HTTP server', () => {
     const { server, tracker, url } = await listen((_request, response) => {
       response.end(body);
     });
-    const exit = vi.fn<(code: number) => void>();
-    const shutdown = createShutdownHandler(
-      {
-        ...tracker,
-        stopListening: (callback) => NetServer.prototype.close.call(server, callback),
-      },
-      { timeoutMs, exit },
-    );
+    const { exit, shutdown } = setupShutdown(server, tracker);
     const response = await request(url);
     response.pause();
     let received = 0;
@@ -239,14 +244,7 @@ describe('connection tracking with a real HTTP server', () => {
       arrived.resolve();
       void gate.then(() => response.end('done'));
     });
-    const exit = vi.fn<(code: number) => void>();
-    const shutdown = createShutdownHandler(
-      {
-        ...tracker,
-        stopListening: (callback) => NetServer.prototype.close.call(server, callback),
-      },
-      { timeoutMs, exit },
-    );
+    const { exit, shutdown } = setupShutdown(server, tracker);
 
     const inFlight = fetch(url);
     await arrived.promise;

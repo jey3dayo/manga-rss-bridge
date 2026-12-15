@@ -2,6 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { escapedRssFeedFixture } from '../fixtures/rss.ts';
 import { renderRss } from './rss.ts';
 
+const dateItem = (id: string, title: string, date: string) => ({
+  id,
+  title,
+  url: `https://example.com/${id}`,
+  date,
+});
+
+const renderDates = (...items: ReturnType<typeof dateItem>[]) =>
+  renderRss(
+    { title: 'Date Test', link: 'https://example.com/dates', description: 'dates', items },
+    'provider',
+    'work',
+    'Site',
+  );
+
 describe('renderRss', () => {
   it('renders escaped RSS items', () => {
     const rss = renderRss(escapedRssFeedFixture, 'provider', 'work', 'Site');
@@ -35,41 +50,11 @@ describe('renderRss', () => {
   });
 
   it('renders valid slash and Japanese dates without normalizing invalid dates', () => {
-    const rss = renderRss(
-      {
-        title: 'Date Test',
-        link: 'https://example.com/dates',
-        description: 'dates',
-        items: [
-          {
-            id: 'slash-valid',
-            title: 'slash valid',
-            url: 'https://example.com/slash-valid',
-            date: '2026/06/22',
-          },
-          {
-            id: 'japanese-valid',
-            title: 'japanese valid',
-            url: 'https://example.com/japanese-valid',
-            date: '2026年6月22日',
-          },
-          {
-            id: 'slash-invalid',
-            title: 'slash invalid',
-            url: 'https://example.com/slash-invalid',
-            date: '2026/13/40',
-          },
-          {
-            id: 'japanese-invalid',
-            title: 'japanese invalid',
-            url: 'https://example.com/japanese-invalid',
-            date: '2026年2月30日',
-          },
-        ],
-      },
-      'provider',
-      'work',
-      'Site',
+    const rss = renderDates(
+      dateItem('slash-valid', 'slash valid', '2026/06/22'),
+      dateItem('japanese-valid', 'japanese valid', '2026年6月22日'),
+      dateItem('slash-invalid', 'slash invalid', '2026/13/40'),
+      dateItem('japanese-invalid', 'japanese invalid', '2026年2月30日'),
     );
 
     expect(rss.match(/<pubDate>Mon, 22 Jun 2026 00:00:00 GMT<\/pubDate>/g)).toHaveLength(2);
@@ -78,29 +63,9 @@ describe('renderRss', () => {
   });
 
   it('does not normalize dates that roll over only partially or shift era', () => {
-    const rss = renderRss(
-      {
-        title: 'Date Test',
-        link: 'https://example.com/dates',
-        description: 'dates',
-        items: [
-          {
-            id: 'month-overflow',
-            title: 'month overflow',
-            url: 'https://example.com/month-overflow',
-            date: '2026/13/15',
-          },
-          {
-            id: 'era-year',
-            title: 'era year',
-            url: 'https://example.com/era-year',
-            date: '0099/06/15',
-          },
-        ],
-      },
-      'provider',
-      'work',
-      'Site',
+    const rss = renderDates(
+      dateItem('month-overflow', 'month overflow', '2026/13/15'),
+      dateItem('era-year', 'era year', '0099/06/15'),
     );
 
     expect(rss).not.toContain('<pubDate>');
@@ -109,88 +74,24 @@ describe('renderRss', () => {
   });
 
   it('does not accept dates with extra characters around slash or Japanese formats', () => {
-    const rss = renderRss(
-      {
-        title: 'Date Test',
-        link: 'https://example.com/dates',
-        description: 'dates',
-        items: [
-          {
-            id: 'slash-prefix',
-            title: 'slash prefix',
-            url: 'https://example.com/slash-prefix',
-            date: 'x2026/06/22',
-          },
-          {
-            id: 'slash-suffix',
-            title: 'slash suffix',
-            url: 'https://example.com/slash-suffix',
-            date: '2026/06/22x',
-          },
-          {
-            id: 'japanese-prefix',
-            title: 'japanese prefix',
-            url: 'https://example.com/japanese-prefix',
-            date: 'x2026年6月22日',
-          },
-          {
-            id: 'japanese-suffix',
-            title: 'japanese suffix',
-            url: 'https://example.com/japanese-suffix',
-            date: '2026年6月22日x',
-          },
-        ],
-      },
-      'provider',
-      'work',
-      'Site',
+    const rss = renderDates(
+      dateItem('slash-prefix', 'slash prefix', 'x2026/06/22'),
+      dateItem('slash-suffix', 'slash suffix', '2026/06/22x'),
+      dateItem('japanese-prefix', 'japanese prefix', 'x2026年6月22日'),
+      dateItem('japanese-suffix', 'japanese suffix', '2026年6月22日x'),
     );
 
     expect(rss).not.toContain('<pubDate>');
   });
 
   it('renders Japanese dates with two-digit months', () => {
-    const rss = renderRss(
-      {
-        title: 'Date Test',
-        link: 'https://example.com/dates',
-        description: 'dates',
-        items: [
-          {
-            id: 'japanese-december',
-            title: 'japanese december',
-            url: 'https://example.com/japanese-december',
-            date: '2026年12月25日',
-          },
-        ],
-      },
-      'provider',
-      'work',
-      'Site',
-    );
+    const rss = renderDates(dateItem('japanese-december', 'japanese december', '2026年12月25日'));
 
     expect(rss).toContain('<pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>');
   });
 
   it('omits pubDate for unparseable dates instead of rendering Invalid Date', () => {
-    const rss = renderRss(
-      {
-        title: 'Date Test',
-        link: 'https://example.com/dates',
-        description: 'dates',
-        items: [
-          {
-            id: 'garbage',
-            title: 'garbage',
-            url: 'https://example.com/garbage',
-            date: 'not-a-date',
-          },
-        ],
-      },
-      'provider',
-      'work',
-      'Site',
-    );
+    const rss = renderDates(dateItem('garbage', 'garbage', 'not-a-date'));
 
     expect(rss).not.toContain('Invalid Date');
     expect(rss).not.toContain('<pubDate>');

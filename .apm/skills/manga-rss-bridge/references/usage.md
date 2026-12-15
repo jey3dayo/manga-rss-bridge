@@ -19,6 +19,11 @@ curl http://localhost:8080/gangan-online/2061.xml
 
 ## Provider Routes
 
+Subscribe to `/<provider>/<identifier>.xml`. Keep the provider name and `.xml`
+lowercase and preserve the identifier's case. Use one URL-encoded path segment
+for the identifier, not the full source URL. The bridge ignores query parameters
+on feed URLs: adding `?page=2` or `?sort=latest` does not change the feed.
+
 ```text
 http://localhost:8080/gangan-online/2061.xml
 http://localhost:8080/kadocomi/KC_000733_S.xml
@@ -34,6 +39,12 @@ http://localhost:8080/mangabox/251785.xml
 http://localhost:8080/pixiv-comic/8789.xml
 http://localhost:8080/corona-ex/20000000054623.xml
 ```
+
+- Manga ONE: use the chapter ID from `/viewer/<chapter-id>`, not the title ID.
+- YanMaga: the example encodes the slug `ねずみの初恋`. The bridge adds
+  `sort=older` to the source request, not the subscription URL.
+- Firecross and Manga ONE: the bridge requests listing pages automatically,
+  newest first. A feed is not a full archive.
 
 ## Docker
 
@@ -75,11 +86,13 @@ This is an unofficial bridge for personal self-hosted use. It must not bypass au
 
 Use this section when adding, verifying, quarantining, or troubleshooting manga chapter feeds for FreshRSS through the homelab `manga-feeds` service.
 
-Expected outcome: one FreshRSS feed per manga title, where each chapter appears as a separate RSS item. Do not use changedetection.io RSS for chapter-level manga feeds; changedetection.io is only for coarse page-change alerts.
+Use one FreshRSS feed per manga title. Each listed chapter becomes an RSS item; the コロナEX feed contains only the latest episode. Do not use changedetection.io RSS for chapter-level manga feeds; changedetection.io is only for coarse page-change alerts.
 
 For this user, default new `manga-feeds` subscriptions to `Comic - Manga RSS`. Use `changedetection.io` only when quarantine is explicitly requested. Other FreshRSS setups can choose a category with `--category`; do not treat quarantine as this user's default. Never move existing feeds or categories automatically, through either the UI or the database.
 
-FreshRSS subscription URLs:
+The bundled OPML generator supports only the following four providers. For the
+others, replace `http://localhost:8080` in the [provider examples](#provider-routes)
+with `http://manga-feeds.freshrss.svc.cluster.local:8080` and subscribe directly.
 
 ```text
 http://manga-feeds.freshrss.svc.cluster.local:8080/gangan-online/<title-id>.xml

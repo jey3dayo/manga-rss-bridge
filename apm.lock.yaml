@@ -1,5 +1,5 @@
 lockfile_version: "1"
-generated_at: "2026-12-11T17:39:37.495573+00:00"
+generated_at: "2026-12-15T05:07:46.491201+00:00"
 apm_version: 0.31.0
 dependencies:
   - repo_url: _local/manga-rss-bridge
@@ -15,7 +15,7 @@ dependencies:
     deployed_file_hashes:
       .agents/skills/manga-rss-bridge/SKILL.md: sha256:866e518bf8f3782df0e7b7e03c837f80163d948acd3c632aba4269ac9d641ece
       .agents/skills/manga-rss-bridge/agents/openai.yaml: sha256:3eea5be52a31f87486d5079f543c9aba0fbae0c5451b9abc7ed9eec9a3985059
-      .agents/skills/manga-rss-bridge/references/usage.md: sha256:b99bc037b7d16eda7deb70fe0cd447cb4b204e691f7fb58a25957d7bd9bcf5de
+      .agents/skills/manga-rss-bridge/references/usage.md: sha256:c50ac51fb6fbe07f9ecb25aaa8009b79488e4bd26dec114ca33b683f8d05a946
       .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts: sha256:29f6861e9ef788cda73b04466fbf5668dad75d1f56e99d4dc6ecad0c4d5e6fa6
     source: local
     local_path: ./.apm/skills/manga-rss-bridge
@@ -59,7 +59,7 @@ deployments:
       - ./.apm/skills/manga-rss-bridge
       - .
     active_owner: ./.apm/skills/manga-rss-bridge
-    content_hash: sha256:b99bc037b7d16eda7deb70fe0cd447cb4b204e691f7fb58a25957d7bd9bcf5de
+    content_hash: sha256:c50ac51fb6fbe07f9ecb25aaa8009b79488e4bd26dec114ca33b683f8d05a946
   - kind: project-relative
     target: codex
     value: .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts
@@ -79,5 +79,5 @@ local_deployed_files:
 local_deployed_file_hashes:
   .agents/skills/manga-rss-bridge/SKILL.md: sha256:866e518bf8f3782df0e7b7e03c837f80163d948acd3c632aba4269ac9d641ece
   .agents/skills/manga-rss-bridge/agents/openai.yaml: sha256:3eea5be52a31f87486d5079f543c9aba0fbae0c5451b9abc7ed9eec9a3985059
-  .agents/skills/manga-rss-bridge/references/usage.md: sha256:b99bc037b7d16eda7deb70fe0cd447cb4b204e691f7fb58a25957d7bd9bcf5de
+  .agents/skills/manga-rss-bridge/references/usage.md: sha256:c50ac51fb6fbe07f9ecb25aaa8009b79488e4bd26dec114ca33b683f8d05a946
   .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts: sha256:29f6861e9ef788cda73b04466fbf5668dad75d1f56e99d4dc6ecad0c4d5e6fa6

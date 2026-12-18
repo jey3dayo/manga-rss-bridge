@@ -23,6 +23,7 @@ describe('corona-ex response branches', () => {
     'rejects invalid comic ID %j without requesting the comic page',
     async (identifier) => {
       await expect(failedFeed('corona-ex', identifier)).resolves.toBeInstanceOf(Error);
+      expect(fetch).not.toHaveBeenCalled();
     },
   );
 

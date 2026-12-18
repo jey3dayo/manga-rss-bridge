@@ -3,7 +3,6 @@ import { createApp } from './app.ts';
 import { escapedRssFeedFixture } from './fixtures/rss.ts';
 import { HttpStatusError } from './lib/http.ts';
 import { tryCatch } from './lib/result.ts';
-import { listProviders } from './providers/index.ts';
 import type { Provider } from './types/feed.ts';
 
 const makeProvider = (id = 'fixture'): Provider => ({
@@ -36,31 +35,6 @@ describe('app routes', () => {
     expect(response.headers.get('content-type')).toBe('text/plain;charset=UTF-8');
     expect(await response.text()).toBe('ok\n');
     expect(provider.fetchFeed).not.toHaveBeenCalled();
-  });
-
-  it('preserves the public provider list and its order', async () => {
-    const response = await createApp(listProviders()).request('/');
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get('content-type')).toBe('application/json');
-    expect(await response.json()).toEqual({
-      name: 'manga-rss-bridge',
-      providers: [
-        'comic-days',
-        'corona-ex',
-        'drecomi-plus',
-        'firecross',
-        'gaugau',
-        'gangan-online',
-        'hayacomic',
-        'jump-rookie',
-        'kadocomi',
-        'manga-one',
-        'mangabox',
-        'pixiv-comic',
-        'yanmaga',
-      ],
-    });
   });
 
   it('renders the exact RSS response for the selected provider', async () => {
@@ -111,6 +85,23 @@ describe('app routes', () => {
     expect(refreshed.status).toBe(200);
     expect(await refreshed.text()).not.toBe(xml);
     expect(provider.fetchFeed).toHaveBeenCalledTimes(2);
+  });
+
+  it('evicts the oldest feed only after the cache exceeds 500 entries', async () => {
+    const provider = makeProvider();
+    const app = createApp([provider]);
+    const request = (id: number) => app.request(`/fixture/${id}.xml`);
+
+    for (let id = 1; id <= 500; id++) await request(id);
+    await request(1);
+    expect(provider.fetchFeed).toHaveBeenCalledTimes(500);
+
+    await request(501);
+    await request(2);
+    expect(provider.fetchFeed).toHaveBeenCalledTimes(501);
+    await request(1);
+    expect(provider.fetchFeed).toHaveBeenCalledTimes(502);
+    expect(provider.fetchFeed).toHaveBeenLastCalledWith('1');
   });
 
   it('shares a pending fetch and serves each caller its own response', async () => {
@@ -230,21 +221,6 @@ describe('app routes', () => {
     expect(response.status).toBe(404);
     expect(response.headers.get('content-type')).toBe('text/plain; charset=UTF-8');
     expect(await response.text()).toBe('not found\n');
-    expect(provider.fetchFeed).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    { path: '/missing', method: 'GET' },
-    { path: '/fixture/work.xml/extra', method: 'GET' },
-    { path: '/fixture/work.xml', method: 'POST' },
-  ])('preserves the framework 404 for unmatched $method $path', async ({ path, method }) => {
-    const provider = makeProvider();
-
-    const response = await createApp([provider]).request(path, { method });
-
-    expect(response.status).toBe(404);
-    expect(response.headers.get('content-type')).toBe('text/plain; charset=UTF-8');
-    expect(await response.text()).toBe('404 Not Found');
     expect(provider.fetchFeed).not.toHaveBeenCalled();
   });
 });

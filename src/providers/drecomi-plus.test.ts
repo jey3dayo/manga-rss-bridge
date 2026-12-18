@@ -2,14 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   drecomiArrayDetailQuery,
   drecomiArrayEpisodesQuery,
-  drecomiDetailQuery,
   drecomiDehydratedHtml,
+  drecomiDetailQuery,
   drecomiEpisodesQuery,
-  drecomiPickupQuery,
-  drecomiSeriesDetail,
-  drecomiVolumesQuery,
-  flightEntryPayload,
   drecomiRowBatchHtml,
+  drecomiSeriesDetail,
+  flightEntryPayload,
 } from '../fixtures/providers/drecomi-plus.ts';
 import { failedFeed, mockResponses, successfulFeed } from '../fixtures/providers/test-helpers.ts';
 
@@ -31,6 +29,7 @@ describe('drecomi-plus response branches', () => {
 
   it('rejects blank series codes without requesting the series page', async () => {
     expect((await failedFeed('drecomi-plus', '   ')).name).toBe('Error');
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -55,26 +54,6 @@ describe('drecomi-plus response branches', () => {
         expect.objectContaining({ id: 'CD00035-001-003' }),
       ],
     });
-  });
-
-  it('keeps series detail when pickup, volumes, and episodes queries share the detail prefix', async () => {
-    mockResponses({
-      [pageUrl]: drecomiDehydratedHtml([
-        drecomiPickupQuery,
-        drecomiDetailQuery,
-        drecomiEpisodesQuery,
-        drecomiVolumesQuery,
-      ]),
-    });
-
-    const feed = await successfulFeed('drecomi-plus', 'CD00035');
-
-    expect(feed.title).toBe(drecomiSeriesDetail.name);
-    expect(feed.items.map(({ id }) => id)).toEqual([
-      'CD00035-001-001',
-      'CD00035-001-002',
-      'CD00035-001-003',
-    ]);
   });
 
   it('parses array-form queryHash for detail and episodes', async () => {

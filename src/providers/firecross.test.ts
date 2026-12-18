@@ -37,6 +37,28 @@ describe('firecross pagination branches', () => {
   const seriesId = firecrossFixture.identifier;
   const { page1Url, page2Url, page1 } = seriesPages(seriesId);
 
+  it('keeps each episode id once across overlapping pages', async () => {
+    const { page1Url, page2Url, page1, page2 } = seriesPages('49');
+    mockResponses({ [page1Url]: page1, [page2Url]: page2.replaceAll('9001', '9002') + page2 });
+
+    const feed = await successfulFeed('firecross', '49');
+    expect(feed.items.map(({ id }) => id)).toEqual(['9003', '9002', '9001']);
+  });
+
+  it('stops at page 50 when the series lists more pages', async () => {
+    const { page1Url, page1, page2 } = seriesPages('50');
+    const urls = Array.from({ length: 50 }, (_, index) =>
+      page1Url.replace('page=1', `page=${index + 1}`),
+    );
+    const fetchMock = mockResponses({
+      ...Object.fromEntries(urls.map((url) => [url, page2])),
+      [page1Url]: page1.replace('page=2', 'page=51'),
+    });
+
+    await successfulFeed('firecross', '50');
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(urls);
+  });
+
   it('fails when a later page cannot be fetched', async () => {
     mockResponses({ [page1Url]: page1 });
     await expect(failedFeed('firecross', seriesId)).resolves.toBeInstanceOf(Error);

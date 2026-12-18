@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Requires Node.js 24.3 or later to avoid type-stripping warnings.
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 

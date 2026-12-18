@@ -143,9 +143,10 @@ require investigation; only a successful query with no matches permits a new
 single-title import. For a non-SQLite setup, check that exact URL in the FreshRSS
 subscription UI instead of applying these SQL examples.
 
-Generate OPML with the bundled TypeScript script on a machine with Node.js 24.3 or later.
-Check `node --version` first. The script uses only Node built-ins, so a copied
-skill does not need `pnpm install`, a build, or a global TypeScript runner.
+Before generating OPML, check `node --version` against the requirement at the
+top of [the generator script](../scripts/generate_freshrss_opml.mts).
+The script uses only Node built-ins, so a copied skill does not need
+`pnpm install`, a build, or a global TypeScript runner.
 The `.mts` extension keeps it usable in both ESM and CommonJS projects.
 Run it from the skill directory, or replace the script path with its full path.
 In a source checkout of `manga-rss-bridge`, the path is

@@ -85,6 +85,6 @@ Equivalent pnpm scripts exist for fallback (`pnpm check`, `pnpm test`, `pnpm tes
 
 Read `references/usage.md` when the task is primarily about explaining current tool usage, route examples, Docker usage, or policy to a user. Do not read it for provider implementation workflow unless the user also asks for current route examples.
 
-For FreshRSS OPML import or homelab `manga-feeds` subscription checks, read `references/usage.md` and use `scripts/generate_freshrss_opml.mts` with Node.js 24.3 or later instead of hand-writing OPML. The script uses Node built-ins only and works as a standalone copied skill without installing repository packages. Check `node --version` on the machine running the script first; Node availability on the FreshRSS host is not implied.
+For FreshRSS OPML import or homelab `manga-feeds` subscription checks, read `references/usage.md` and use [the OPML generator](scripts/generate_freshrss_opml.mts) instead of hand-writing OPML. The script uses Node built-ins only and works as a standalone copied skill without installing repository packages. On the machine running the script, check `node --version` against the requirement at the top of the script. Do not assume Node.js is installed on the FreshRSS host.
 
 OPML defaults to this user's `Comic - Manga RSS` category. Use `--category changedetection.io` only when quarantine is explicitly requested. Check the exact feed URL before importing one title; never move existing feeds or categories automatically.

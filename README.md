@@ -69,9 +69,9 @@ tests and fixtures. Both pnpm and mise use `scripts/build.mts`, including on
 Windows.
 
 The repository targets Node 26 (see `engines` in `package.json`), and CI checks
-the versions in the matrix in `.github/workflows/ci.yml`. The standalone CLI
-needs Node.js 24.3 or later, because earlier releases emit type-stripping
-warnings.
+the versions in the matrix in `.github/workflows/ci.yml`. For the standalone OPML generator,
+see the Node.js requirement at the top of
+[`generate_freshrss_opml.mts`](.apm/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts).
 
 Run `mise exec -- pnpm install --frozen-lockfile` before `mise run ci`. The
 read-only pull request workflow runs the same gate: format, lint, typecheck,

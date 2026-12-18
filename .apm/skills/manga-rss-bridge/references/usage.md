@@ -155,9 +155,9 @@ where APM deployed this skill, use
 Node availability on the homelab/Pi is not assumed: generate the file on your
 Node-equipped workstation and then copy it to FreshRSS as shown below.
 
-The CLI options are unchanged, and the default category is now `Comic - Manga RSS`.
-The example omits `--category` to use the default; add
-`--category changedetection.io` only for an explicitly requested quarantine.
+The example omits `--category`, so the default category `Comic - Manga RSS`
+applies; add `--category changedetection.io` only for an explicitly requested
+quarantine.
 
 ```bash
 node scripts/generate_freshrss_opml.mts \
@@ -194,7 +194,7 @@ kubectl -n freshrss exec deployment/freshrss -- \
 
 After the requested refresh, verify the target feed's category and article count
 using exact URL equality. This query does not print article bodies or unrelated
-subscriptions. Do not hard-code the historical count of 12 articles: public
+subscriptions. Do not hard-code an expected article count: public
 availability can change. Inspect that feed's recent chapter titles and official
 links in the UI if further verification is needed.
 

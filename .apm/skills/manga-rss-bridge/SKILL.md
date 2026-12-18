@@ -19,32 +19,7 @@ Source order:
 
 Manga RSS Bridge is a self-hosted RSS bridge for public manga chapter metadata. It exposes provider routes that return RSS XML for readers such as FreshRSS.
 
-Local development:
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Check a feed:
-
-```bash
-curl http://localhost:8080/gangan-online/2061.xml
-```
-
-Build and run with Docker:
-
-```bash
-docker build -t manga-rss-bridge .
-docker run --rm -p 8080:8080 manga-rss-bridge
-```
-
-Run a published GHCR image:
-
-```bash
-docker pull ghcr.io/jey3dayo/manga-rss-bridge:latest
-docker run --rm -p 8080:8080 ghcr.io/jey3dayo/manga-rss-bridge:latest
-```
+Local development (`pnpm install`, `pnpm dev`), Docker, and the published GHCR image are covered in `references/usage.md`.
 
 Supported route patterns:
 
@@ -104,19 +79,7 @@ mise run ci
 
 Use `mise run check` as the default TypeScript gate. Use `mise run ci` for broad confidence, PR handoff, release, or build-output validation. Before push or PR creation, run `mise run format`; if auto-format is unavailable, use the format check as the fallback.
 
-Equivalent pnpm scripts exist for fallback:
-
-```bash
-pnpm check
-pnpm test
-pnpm test:opml
-pnpm build
-pnpm format
-pnpm format:check
-pnpm format:md
-pnpm lint
-pnpm lint:md
-```
+Equivalent pnpm scripts exist for fallback (`pnpm check`, `pnpm test`, `pnpm test:opml`, `pnpm build`, `pnpm format`, `pnpm format:check`, `pnpm format:md`, `pnpm lint`, `pnpm lint:md`).
 
 ## Reference
 

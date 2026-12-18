@@ -12,14 +12,7 @@
 
 ## 確認済み
 
-- [ ] `mise run ci`
-- [ ] `pnpm format:check`
-- [ ] `pnpm lint`
-- [ ] `pnpm lint:md`
-- [ ] `pnpm check`
-- [ ] `pnpm test`
-- [ ] `pnpm test:opml`
-- [ ] `pnpm build`
+- [ ] `mise run ci`（mise が使えない場合は AGENTS.md の pnpm 手順）
 
 ## 関連 Issue
 

@@ -1,15 +1,24 @@
-lockfile_version: "4"
-generated_at: "2026-12-18T03:41:17.329297+00:00"
-apm_version: 0.42.0
-manifest_targets: []
+lockfile_version: "1"
+generated_at: "2026-12-15T05:07:46.491201+00:00"
+apm_version: 0.31.0
 dependencies:
   - repo_url: _local/manga-rss-bridge
     name: manga-rss-bridge
     version: unknown
     package_type: claude_skill
+    deployed_files:
+      - .agents/skills/manga-rss-bridge
+      - .agents/skills/manga-rss-bridge/SKILL.md
+      - .agents/skills/manga-rss-bridge/agents/openai.yaml
+      - .agents/skills/manga-rss-bridge/references/usage.md
+      - .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts
+    deployed_file_hashes:
+      .agents/skills/manga-rss-bridge/SKILL.md: sha256:2ef4d67474fe42b8ae5c549cc6d4bf4145a2faf2aa679732a34af3d86ef317b3
+      .agents/skills/manga-rss-bridge/agents/openai.yaml: sha256:3eea5be52a31f87486d5079f543c9aba0fbae0c5451b9abc7ed9eec9a3985059
+      .agents/skills/manga-rss-bridge/references/usage.md: sha256:beb0edb69fe00aa46b044c8b912a8d29527a999acb63a43d47db5d0b70f205c4
+      .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts: sha256:29f6861e9ef788cda73b04466fbf5668dad75d1f56e99d4dc6ecad0c4d5e6fa6
     source: local
     local_path: ./.apm/skills/manga-rss-bridge
-    content_hash: sha256:743aec71a94001cbf4f2be2bcaace28a763eeddfe719b3d8905720a1338309bb
 deployments:
   - kind: project-relative
     target: codex
@@ -17,8 +26,9 @@ deployments:
     runtime: null
     scope: project
     owners:
+      - ./.apm/skills/manga-rss-bridge
       - .
-    active_owner: .
+    active_owner: ./.apm/skills/manga-rss-bridge
     content_hash: null
   - kind: project-relative
     target: codex
@@ -26,8 +36,9 @@ deployments:
     runtime: null
     scope: project
     owners:
+      - ./.apm/skills/manga-rss-bridge
       - .
-    active_owner: .
+    active_owner: ./.apm/skills/manga-rss-bridge
     content_hash: sha256:2ef4d67474fe42b8ae5c549cc6d4bf4145a2faf2aa679732a34af3d86ef317b3
   - kind: project-relative
     target: codex
@@ -35,8 +46,9 @@ deployments:
     runtime: null
     scope: project
     owners:
+      - ./.apm/skills/manga-rss-bridge
       - .
-    active_owner: .
+    active_owner: ./.apm/skills/manga-rss-bridge
     content_hash: sha256:3eea5be52a31f87486d5079f543c9aba0fbae0c5451b9abc7ed9eec9a3985059
   - kind: project-relative
     target: codex
@@ -44,8 +56,9 @@ deployments:
     runtime: null
     scope: project
     owners:
+      - ./.apm/skills/manga-rss-bridge
       - .
-    active_owner: .
+    active_owner: ./.apm/skills/manga-rss-bridge
     content_hash: sha256:beb0edb69fe00aa46b044c8b912a8d29527a999acb63a43d47db5d0b70f205c4
   - kind: project-relative
     target: codex
@@ -53,8 +66,9 @@ deployments:
     runtime: null
     scope: project
     owners:
+      - ./.apm/skills/manga-rss-bridge
       - .
-    active_owner: .
+    active_owner: ./.apm/skills/manga-rss-bridge
     content_hash: sha256:29f6861e9ef788cda73b04466fbf5668dad75d1f56e99d4dc6ecad0c4d5e6fa6
 local_deployed_files:
   - .agents/skills/manga-rss-bridge

@@ -44,7 +44,7 @@ This file is the short repository-local workflow guide for agents.
 - Provider implementations should return `Result<MangaFeed, Error>` through the provider contract.
 - Compose fallible HTTP, validation, and parsing steps with byethrow `andThen` or `bind`; use `map` for successful value conversion. Keep expected failures as `Result` values rather than unwrapping and rethrowing them.
 - Avoid `as` assertions except at narrow boundary points after validation or filtering.
-- Edit bundled skills under `.apm/skills/`, then run `apm install --only apm --target codex` (APM 0.31.0) from the repository root to regenerate `.agents/skills/` and `apm.lock.yaml`. Do not hand-edit generated skill copies.
+- Edit bundled skills under `.apm/skills/`, then run `apm install --only apm --target codex` from the repository root with the APM version recorded as `apm_version` in `apm.lock.yaml` to regenerate `.agents/skills/` and `apm.lock.yaml`. Do not hand-edit generated skill copies.
 - Do not add code that bypasses authentication, paid content, DRM, or access controls.
 - Keep provider fetch intervals and README wording respectful of source-site terms.
 - Put temporary research artifacts under `tmp/` when this repository has one; otherwise use `/tmp` and do not commit generated OPML or scraped dumps.

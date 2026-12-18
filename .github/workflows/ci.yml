@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        node: ["26.12.0", "26.15.0"]
+        node: ["26.12.0", "26.15.1"]
     env:
       MISE_NODE_VERSION: ${{ matrix.node }}
 

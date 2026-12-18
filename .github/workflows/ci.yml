@@ -35,7 +35,8 @@ jobs:
         run: |
           mise --version
           test "$(mise exec -- node --version)" = "v$MISE_NODE_VERSION"
-          test "$(mise exec -- pnpm --version)" = "12.29.0"
+          expected_pnpm="$(mise exec -- node -p "require('./package.json').packageManager.split('@').at(-1)")"
+          test "$(mise exec -- pnpm --version)" = "$expected_pnpm"
 
       - name: Verify actions.lock
         if: ${{ strategy.job-index == 0 }}

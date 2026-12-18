@@ -60,24 +60,25 @@ pnpm test:opml
 pnpm build
 ```
 
-`pnpm test` runs the service TypeScript suite and the build-runner regression.
-`pnpm test:opml` runs the offline
-TypeScript OPML generator suite, including the standalone Node.js CLI.
-The repository targets Node 26 (see `engines` in `package.json`), and CI checks
-the versions listed in the matrix in `.github/workflows/ci.yml`. The standalone
-CLI itself needs Node.js 24.3 or later,
-because earlier releases emit type-stripping warnings.
-Neither suite requires Python. `pnpm check` typechecks the service, generator,
-and tests. Service tests live beside their implementation as `*.test.ts`;
-`pnpm build` first cleans the project’s `dist/`, then emits only the service,
-excluding tests and fixtures. Both pnpm and mise use `scripts/build.mts`, including on Windows.
+`pnpm check` typechecks the service, generator, and tests. `pnpm test` runs the
+service suite and the build-runner regression; `pnpm test:opml` runs the offline
+OPML generator suite, including the standalone Node.js CLI. Neither suite
+requires Python. Service tests live beside their implementation as `*.test.ts`.
+`pnpm build` cleans the project’s `dist/` and emits only the service, excluding
+tests and fixtures. Both pnpm and mise use `scripts/build.mts`, including on
+Windows.
 
-Install dependencies with `mise exec -- pnpm install --frozen-lockfile` before
-running `mise run ci`. The read-only pull request workflow runs the same gate:
-format, lint, typecheck, service tests, OPML tests, and build. The parallel
-formatter and linter tasks never install packages. Missing or stale dependencies
-stop scripts before they run; repeat the install after dependency changes or
-if you see `ERR_PNPM_VERIFY_DEPS_BEFORE_RUN` after updating `main`.
+The repository targets Node 26 (see `engines` in `package.json`), and CI checks
+the versions in the matrix in `.github/workflows/ci.yml`. The standalone CLI
+needs Node.js 24.3 or later, because earlier releases emit type-stripping
+warnings.
+
+Run `mise exec -- pnpm install --frozen-lockfile` before `mise run ci`. The
+read-only pull request workflow runs the same gate: format, lint, typecheck,
+service tests, OPML tests, and build. The formatter and linter tasks never
+install packages, and missing or stale dependencies stop scripts before they
+run. Repeat the install after dependency changes or if you see
+`ERR_PNPM_VERIFY_DEPS_BEFORE_RUN` after updating `main`.
 
 On macOS, use `TMPDIR=/private/tmp mise run ci` to avoid a build test failure
 caused by the `/var` and `/private/var` spellings of the temporary path.
@@ -119,9 +120,9 @@ node .apm/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts \
 ```
 
 Before an authorized import, check for the exact subscription URL to avoid
-registering it twice. Follow the [FreshRSS operations guide](.apm/skills/manga-rss-bridge/references/usage.md#freshrss-homelab-operations)
-for single-title import, refresh scope, and target-feed-only article checks.
-The guide is the source of truth for copied skills and consumer documentation.
+registering it twice. The [FreshRSS operations guide](.apm/skills/manga-rss-bridge/references/usage.md#freshrss-homelab-operations)
+is the source of truth for single-title import, refresh scope, and
+target-feed-only article checks.
 
 ## Docker
 
@@ -129,8 +130,6 @@ The guide is the source of truth for copied skills and consumer documentation.
 docker build -t manga-rss-bridge .
 docker run --rm -p 8080:8080 manga-rss-bridge
 ```
-
-## GitHub Container Registry
 
 Images are published to GHCR from `main` and `v*.*.*` tags.
 

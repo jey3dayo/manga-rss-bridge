@@ -66,6 +66,12 @@ describe('stripTags', () => {
 });
 
 describe('extractMetaContent', () => {
+  it('reads content before the property attribute', () => {
+    expect(extractMetaContent('<meta content="星の旅" property="og:title">', 'og:title')).toBe(
+      '星の旅',
+    );
+  });
+
   it('trims surrounding whitespace in the content value', () => {
     expect(
       extractMetaContent('<meta name="description" content="  夜空の旅  " />', 'description'),
@@ -86,6 +92,12 @@ describe('extractTitle', () => {
 });
 
 describe('extractBlocksByClass', () => {
+  it('includes the content after a nested div and skips an unclosed block', () => {
+    const block = '<div class="episode"><div>第1話</div>後編</div>';
+    const incomplete = '<div class="episode"><div>第2話</div>';
+    expect(extractBlocksByClass(block + incomplete, 'episode')).toEqual([block]);
+  });
+
   it('returns complete blocks including closing tags', () => {
     const html = '<div class="episode__grid">x</div><div class="episode__grid">y</div>';
     expect(extractBlocksByClass(html, 'episode__grid')).toEqual([

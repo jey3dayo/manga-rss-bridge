@@ -23,6 +23,20 @@ afterEach(() => {
 });
 
 describe('MangaONE metadata and protobuf pagination', () => {
+  it('skips unknown fixed64 and fixed32 fields before the chapter list', async () => {
+    const fixed64 = [0x51, 1, 2, 3, 4, 5, 6, 7, 8];
+    const fixed32 = [0x5d, 1, 2, 3, 4];
+    const list = mangaOneChapterList([{ id: 399, title: '第3話' }], 1);
+    mockResponses({
+      'https://manga-one.com/viewer/399': mangaOnePage,
+      [mangaOneApiUrl(1)]: new Uint8Array([...fixed64, ...fixed32, ...list]),
+    });
+
+    expect((await successfulFeed('manga-one', '399')).items).toMatchObject([
+      { id: '399', title: '第3話' },
+    ]);
+  });
+
   it('stops when another page adds no new chapters even if the total is larger', async () => {
     const identifier = '304';
     const chapter = { id: 303, title: '第3話' };

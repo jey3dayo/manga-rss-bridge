@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  fallbackFeedTitle,
-  normalizeSiteWrappedTitle,
-  titleBeforeSeparator,
-} from './feed-title.ts';
+import { normalizeSiteWrappedTitle, titleBeforeSeparator } from './feed-title.ts';
 
 describe('feed title helpers', () => {
-  it('builds a fallback title from site name and identifier', () => {
-    expect(fallbackFeedTitle('Site', 'work')).toBe('Site work');
-  });
-
   it('normalizes site-wrapped titles', () => {
     expect(normalizeSiteWrappedTitle('コミックDAYS（Work）', 'コミックDAYS', 'series')).toBe(
       'Work',

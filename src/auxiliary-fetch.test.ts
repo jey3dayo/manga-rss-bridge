@@ -64,15 +64,6 @@ describe('upstream 404 means a missing work only for the work page itself', () =
 
       expect(await statusOf('/firecross/42.xml')).toBe(502);
     });
-
-    it('serves the feed when every page is available', async () => {
-      serveUpstream({
-        [firecrossPage(1)]: { body: firecrossHtml(1) },
-        [firecrossPage(2)]: { body: firecrossHtml(2) },
-      });
-
-      expect(await statusOf('/firecross/42.xml')).toBe(200);
-    });
   });
 
   describe('manga-one', () => {

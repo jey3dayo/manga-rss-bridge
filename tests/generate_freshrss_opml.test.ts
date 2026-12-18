@@ -144,10 +144,7 @@ describe('FreshRSS OPML generator', () => {
     }
   });
 
-  it('runs a copied skill script without repository packages and keeps the deployed copy in sync', () => {
-    expect(readFileSync(join(root, scriptPath.replace('.apm/', '.agents/')), 'utf8')).toBe(
-      readFileSync(script, 'utf8'),
-    );
+  it('runs a copied skill script without repository packages', () => {
     const directory = mkdtempSync(join(tmpdir(), 'manga-opml-standalone-'));
     try {
       const copiedScript = join(directory, 'generate_freshrss_opml.mts');

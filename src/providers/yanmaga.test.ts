@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { Result } from '../lib/result.ts';
 import { yanmagaProvider } from './yanmaga.ts';
 

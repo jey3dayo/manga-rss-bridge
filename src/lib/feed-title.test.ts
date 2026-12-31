@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { normalizeSiteWrappedTitle, titleBeforeSeparator } from './feed-title.ts';
 
 describe('feed title helpers', () => {

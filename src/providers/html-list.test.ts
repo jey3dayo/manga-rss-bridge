@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mockResponses } from '../fixtures/providers/test-helpers.ts';
 import { HttpStatusError } from '../lib/http.ts';
 import { Result } from '../lib/result.ts';

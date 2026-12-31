@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { BROWSER_USER_AGENT, MIME_TYPES } from '../constants/http.ts';
 import { PROVIDERS } from '../constants/providers.ts';
 import { providerFixtures } from '../fixtures/providers/index.ts';

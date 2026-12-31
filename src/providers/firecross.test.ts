@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { firecrossFixture } from '../fixtures/providers/firecross.ts';
 import { failedFeed, mockResponses, successfulFeed } from '../fixtures/providers/test-helpers.ts';
 import { HttpStatusError } from '../lib/http.ts';

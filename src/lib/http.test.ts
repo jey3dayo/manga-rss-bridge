@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { z } from 'zod';
 import { FETCH_TIMEOUT_MS, MAX_RESPONSE_BYTES, USER_AGENT } from '../constants/http.ts';
 import {

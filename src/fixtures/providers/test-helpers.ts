@@ -1,4 +1,4 @@
-import { expect, vi } from 'vitest';
+import { expect, vi } from 'vite-plus/test';
 import { Result } from '../../lib/result.ts';
 import { getProvider } from '../../providers/index.ts';
 

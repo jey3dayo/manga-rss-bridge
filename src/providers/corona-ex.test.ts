@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { coronaExNextData } from '../fixtures/providers/corona-ex.ts';
 import { nextDataPage } from '../fixtures/providers/gangan-online.ts';
 import { failedFeed, mockResponses, successfulFeed } from '../fixtures/providers/test-helpers.ts';

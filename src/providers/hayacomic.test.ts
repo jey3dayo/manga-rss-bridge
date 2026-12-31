@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mockResponses, successfulFeed } from '../fixtures/providers/test-helpers.ts';
 
 const pageUrl = 'https://hayacomic.jp/series/42';

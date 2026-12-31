@@ -11,7 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it } from 'vite-plus/test';
 
 it('cleans only project output before compiling and preserves compiler exit status', () => {
   const directory = mkdtempSync(join(tmpdir(), 'manga-build-'));

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { escapedRssFeedFixture } from '../fixtures/rss.ts';
 import { Result } from '../lib/result.ts';
 import { createProvider } from './create-provider.ts';

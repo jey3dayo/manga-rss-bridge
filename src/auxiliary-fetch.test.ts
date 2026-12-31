@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { createApp } from './app.ts';
 import { firecrossFixture } from './fixtures/providers/firecross.ts';
 import { nextDataPage } from './fixtures/providers/gangan-online.ts';

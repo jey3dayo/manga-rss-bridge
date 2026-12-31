@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { pixivEpisodesUrl, pixivWork, pixivWorkUrl } from '../fixtures/providers/pixiv-comic.ts';
 import { failedFeed, mockResponses, successfulFeed } from '../fixtures/providers/test-helpers.ts';
 import { Result } from '../lib/result.ts';

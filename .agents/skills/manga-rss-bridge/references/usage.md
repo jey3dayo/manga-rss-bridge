@@ -1,6 +1,6 @@
 # Manga RSS Bridge Usage
 
-Manga RSS Bridge turns public manga work and chapter metadata into RSS feeds for self-hosted use. Users subscribe to provider-specific XML routes from an RSS reader such as FreshRSS.
+Manga RSS Bridge turns public manga work and episode metadata into RSS feeds for self-hosted use. Users subscribe to provider-specific XML routes from an RSS reader such as FreshRSS.
 
 ## Quick Start
 
@@ -80,13 +80,13 @@ mise run ci
 
 ## Policy
 
-This is an unofficial bridge for personal self-hosted use. It must not bypass authentication, paid content, DRM, or access controls. It should only read publicly available work or chapter metadata, and users should set reasonable fetch intervals.
+This is an unofficial bridge for personal self-hosted use. It must not bypass authentication, paid content, DRM, or access controls. It should only read publicly available work or episode metadata, and users should set reasonable fetch intervals.
 
 ## FreshRSS Homelab Operations
 
-Use this section when adding, verifying, quarantining, or troubleshooting manga chapter feeds for FreshRSS through the homelab `manga-feeds` service.
+Use this section when adding, verifying, quarantining, or troubleshooting manga episode feeds for FreshRSS through the homelab `manga-feeds` service.
 
-Use one FreshRSS feed per manga title. Each listed chapter becomes an RSS item; the コロナEX feed contains only the latest episode. Do not use changedetection.io RSS for chapter-level manga feeds; changedetection.io is only for coarse page-change alerts.
+Use one FreshRSS feed per manga title. Each listed episode becomes an RSS item; the コロナEX feed contains only the latest episode. Do not use changedetection.io RSS for episode-level manga feeds; changedetection.io is only for coarse page-change alerts.
 
 For this user, default new `manga-feeds` subscriptions to `Comic - Manga RSS`. Use `changedetection.io` only when quarantine is explicitly requested. Other FreshRSS setups can choose a category with `--category`; do not treat quarantine as this user's default. Never move existing feeds or categories automatically, through either the UI or the database.
 
@@ -196,7 +196,7 @@ kubectl -n freshrss exec deployment/freshrss -- \
 After the requested refresh, verify the target feed's category and article count
 using exact URL equality. This query does not print article bodies or unrelated
 subscriptions. Do not hard-code an expected article count: public
-availability can change. Inspect that feed's recent chapter titles and official
+availability can change. Inspect that feed's recent episode titles and official
 links in the UI if further verification is needed.
 
 ```bash

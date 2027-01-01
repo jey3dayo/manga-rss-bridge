@@ -42,7 +42,7 @@ run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise wh
 [tasks."format:md"]
 description = "Format Markdown"
 run = "pnpm run format:md"
-run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/markdownlint-cli2/markdownlint-cli2.mjs --fix"'
+run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs --fix"'
 
 [tasks."lint:biome"]
 description = "Lint files with Biome"
@@ -52,7 +52,7 @@ run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise wh
 [tasks."lint:md"]
 description = "Lint Markdown"
 run = "pnpm run lint:md"
-run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/markdownlint-cli2/markdownlint-cli2.mjs"'
+run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs"'
 
 [tasks.check]
 description = "Run TypeScript type checking"
@@ -60,14 +60,14 @@ run = "pnpm run check"
 run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/typescript/bin/tsc -p tsconfig.check.json"'
 
 [tasks.test]
-description = "Run Vitest once"
+description = "Run tests once (vp test)"
 run = "pnpm run test"
-run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/vitest/vitest.mjs run src scripts"'
+run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/vite-plus/bin/vp test run src scripts"'
 
 [tasks."test:opml"]
 description = "Run the offline TypeScript OPML generator tests"
 run = "pnpm run test:opml"
-run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/vitest/vitest.mjs run tests/generate_freshrss_opml.test.ts"'
+run_windows = 'C:\Progra~1\PowerShell\7\pwsh.exe -NoProfile -Command "& (mise which node) ./node_modules/vite-plus/bin/vp test run tests/generate_freshrss_opml.test.ts"'
 
 [tasks.build]
 description = "Build the service"

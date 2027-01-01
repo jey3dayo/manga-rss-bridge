@@ -40,10 +40,10 @@ http://localhost:8080/pixiv-comic/8789.xml
 http://localhost:8080/corona-ex/20000000054623.xml
 ```
 
-- Manga ONE: use the chapter ID from `/viewer/<chapter-id>`, not the title ID.
-- YanMaga: the example encodes the slug `ねずみの初恋`. The bridge adds
+- マンガワン: use the chapter ID from `/viewer/<chapter-id>`, not the title ID.
+- ヤンマガWeb: the example encodes the slug `ねずみの初恋`. The bridge adds
   `sort=older` to the source request, not the subscription URL.
-- Firecross and Manga ONE: the bridge requests listing pages automatically,
+- ファイアCROSS and マンガワン: the bridge requests listing pages automatically,
   newest first. A feed is not a full archive.
 
 ## Docker
@@ -116,6 +116,9 @@ kubectl -n freshrss run manga-feeds-check --rm -i --restart=Never \
   --image=curlimages/curl:8.11.1 -- \
   curl -fsS http://manga-feeds:8080/<provider>/<identifier>.xml
 ```
+
+The curl image tag is pinned for reproducibility; use a current published tag
+when updating it.
 
 Set the target account and exact subscription URL, then check whether it is
 already registered. For the homelab SQLite setup, this read-only query prints
@@ -217,4 +220,4 @@ Safety notes:
 - Do not commit generated OPML files.
 - Do not delete existing changedetection.io feeds or move existing categories automatically.
 - OPML/import/refresh examples are instructions for authorized operations, not a request to repeat an existing registration.
-- This repo-local guide is the source of truth. Refresh downstream skill copies through APM after publishing source changes; do not hand-edit generated copies.
+- This repo-local guide is the source of truth for FreshRSS operations. Refresh downstream skill copies through APM after publishing source changes; do not hand-edit generated copies.

@@ -30,7 +30,7 @@ This file is the short repository-local workflow guide for agents.
 ## Quality Gates
 
 - See [Scripts](README.md#scripts) for the test suites, build scope, full CI gate, dependency setup, and macOS workaround.
-- `mise run format` applies Biome formatting and Markdown lint autofix; `mise run format:check` and `mise run lint` are the read-only Biome and Markdown gates. Individual tasks: `format:biome`, `format:md`, `lint:biome`, `lint:md`.
+- `mise run format` applies Biome formatting and Markdown lint autofix; `mise run format:check` and `mise run lint` are the read-only Biome and Markdown gates. Individual tasks: `format:biome`, `format:biome:check`, `format:md`, `lint:biome`, `lint:md`, `lint:fix`.
 - Without mise, use the matching `pnpm` scripts. The pnpm `format`/`format:check`/`lint` scripts are Biome-only, so add `pnpm run format:md` / `pnpm run lint:md`. There is no pnpm `ci` script; run `format:check`, `lint`, `lint:md`, `check`, `test`, `test:opml`, and `build` with `pnpm run`.
 - Before publishing or Docker handoff, also build the Docker image or document why it was not run.
 
@@ -57,7 +57,7 @@ When adding a provider:
 2. Add `src/providers/<provider>.ts` using `createProvider` to keep retrieval, validation, and conversion failures inside the `Provider` Result boundary.
 3. Register it in `src/providers/index.ts`.
 4. Add README examples and policy notes if user-facing behavior changes.
-5. Add focused Vitest coverage for RSS rendering or provider parsing helpers. Prefer fixtures over live network tests.
+5. Add focused test coverage with `vite-plus/test` (run via `vp test`) for RSS rendering or provider parsing helpers. Prefer fixtures over live network tests.
 6. Run `mise run ci`, or the `pnpm` sequence under [Quality Gates](#quality-gates) if mise is unavailable.
 
 ## Task Tracking

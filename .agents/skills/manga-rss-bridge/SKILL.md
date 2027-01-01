@@ -55,7 +55,7 @@ When adding a provider:
 2. Add `src/providers/<provider>.ts` using `createProvider` to implement the `Provider` contract, returning `Result<MangaFeed, Error>` and composing fallible steps with byethrow `andThen`/`bind`/`map`.
 3. Register the provider in `src/providers/index.ts`.
 4. Add README examples and policy notes if user-facing behavior changes.
-5. Add focused Vitest coverage for RSS rendering or provider parsing helpers. Prefer fixtures over live network tests.
+5. Add focused test coverage with `vite-plus/test` (run via `vp test`) for RSS rendering or provider parsing helpers. Prefer fixtures over live network tests.
 6. Run the relevant quality gate.
 
 Repository patterns:

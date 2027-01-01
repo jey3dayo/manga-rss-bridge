@@ -17,7 +17,7 @@ Source order:
 
 ## Tool Usage Summary
 
-Manga RSS Bridge is a self-hosted RSS bridge for public manga chapter metadata. It exposes provider routes that return RSS XML for readers such as FreshRSS.
+Manga RSS Bridge is a self-hosted RSS bridge for public manga episode metadata. It exposes provider routes that return RSS XML for readers such as FreshRSS.
 
 Local development (`pnpm install`, `pnpm dev`), Docker, and the published GHCR image are covered in `references/usage.md`.
 
@@ -39,7 +39,7 @@ Supported route patterns:
 /corona-ex/<comic-id>.xml
 ```
 
-Policy boundary: do not add code that bypasses authentication, paid content, DRM, or access controls. The bridge should only emit RSS from publicly available work or chapter metadata.
+Policy boundary: do not add code that bypasses authentication, paid content, DRM, or access controls. The bridge should only emit RSS from publicly available work or episode metadata.
 
 ## Development Workflow
 

@@ -1,6 +1,6 @@
 # manga-rss-bridge
 
-This unofficial, self-hosted bridge turns public manga work and chapter metadata
+This unofficial, self-hosted bridge turns public manga work and episode metadata
 into RSS feeds for personal use with readers such as FreshRSS.
 
 ## Supported Providers
@@ -21,7 +21,7 @@ into RSS feeds for personal use with readers such as FreshRSS.
 
 See [Provider Routes](.apm/skills/manga-rss-bridge/references/usage.md#provider-routes) for a complete example URL for each provider.
 
-These providers link to the official episodes or viewer without fetching chapter text, images, paid content, or login-only previews:
+These providers link to the official episodes or viewer without fetching episode text, images, paid content, or login-only previews:
 
 - **ドリコミ＋** reads series and episode listings embedded in the series page.
 - **pixivコミック** reads public work and episode metadata from an undocumented API.

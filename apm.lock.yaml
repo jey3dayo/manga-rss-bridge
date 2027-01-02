@@ -13,9 +13,9 @@ dependencies:
       - .agents/skills/manga-rss-bridge/references/usage.md
       - .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts
     deployed_file_hashes:
-      .agents/skills/manga-rss-bridge/SKILL.md: sha256:56ab5e44c1130a8e20772b1f6f8cf32b61c8cf6e6095537682505d5ef866b002
+      .agents/skills/manga-rss-bridge/SKILL.md: sha256:1c908156be121b444419f388d672ac4f188a63e58e6befdb08e9dbb372bee128
       .agents/skills/manga-rss-bridge/agents/openai.yaml: sha256:3eea5be52a31f87486d5079f543c9aba0fbae0c5451b9abc7ed9eec9a3985059
-      .agents/skills/manga-rss-bridge/references/usage.md: sha256:ff1ea786740ba662ab6fa025fbd7006ac22edc807c83341814f96654cea366fd
+      .agents/skills/manga-rss-bridge/references/usage.md: sha256:23011753b7e01f9e0e216bdb11705a8e5dac64cd105937a00020c8c57f61014b
       .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts: sha256:c8486180a6b952bdbfdc19f8a919798a03c265edb49dc886e60c2ceb8a736f9b
     source: local
     local_path: ./.apm/skills/manga-rss-bridge
@@ -39,7 +39,7 @@ deployments:
       - ./.apm/skills/manga-rss-bridge
       - .
     active_owner: ./.apm/skills/manga-rss-bridge
-    content_hash: sha256:56ab5e44c1130a8e20772b1f6f8cf32b61c8cf6e6095537682505d5ef866b002
+    content_hash: sha256:1c908156be121b444419f388d672ac4f188a63e58e6befdb08e9dbb372bee128
   - kind: project-relative
     target: codex
     value: .agents/skills/manga-rss-bridge/agents/openai.yaml
@@ -59,7 +59,7 @@ deployments:
       - ./.apm/skills/manga-rss-bridge
       - .
     active_owner: ./.apm/skills/manga-rss-bridge
-    content_hash: sha256:ff1ea786740ba662ab6fa025fbd7006ac22edc807c83341814f96654cea366fd
+    content_hash: sha256:23011753b7e01f9e0e216bdb11705a8e5dac64cd105937a00020c8c57f61014b
   - kind: project-relative
     target: codex
     value: .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts
@@ -77,7 +77,7 @@ local_deployed_files:
   - .agents/skills/manga-rss-bridge/references/usage.md
   - .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts
 local_deployed_file_hashes:
-  .agents/skills/manga-rss-bridge/SKILL.md: sha256:56ab5e44c1130a8e20772b1f6f8cf32b61c8cf6e6095537682505d5ef866b002
+  .agents/skills/manga-rss-bridge/SKILL.md: sha256:1c908156be121b444419f388d672ac4f188a63e58e6befdb08e9dbb372bee128
   .agents/skills/manga-rss-bridge/agents/openai.yaml: sha256:3eea5be52a31f87486d5079f543c9aba0fbae0c5451b9abc7ed9eec9a3985059
-  .agents/skills/manga-rss-bridge/references/usage.md: sha256:ff1ea786740ba662ab6fa025fbd7006ac22edc807c83341814f96654cea366fd
+  .agents/skills/manga-rss-bridge/references/usage.md: sha256:23011753b7e01f9e0e216bdb11705a8e5dac64cd105937a00020c8c57f61014b
   .agents/skills/manga-rss-bridge/scripts/generate_freshrss_opml.mts: sha256:c8486180a6b952bdbfdc19f8a919798a03c265edb49dc886e60c2ceb8a736f9b

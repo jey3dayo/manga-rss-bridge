@@ -79,7 +79,7 @@ mise run ci
 
 Use `mise run check` as the default TypeScript gate. Use `mise run ci` for broad confidence, PR handoff, release, or build-output validation. Before push or PR creation, run `mise run format`; if auto-format is unavailable, use the format check as the fallback.
 
-Equivalent pnpm scripts exist for fallback (`pnpm check`, `pnpm test`, `pnpm test:opml`, `pnpm build`, `pnpm format`, `pnpm format:check`, `pnpm format:md`, `pnpm lint`, `pnpm lint:md`).
+pnpm scripts exist for fallback (`pnpm check`, `pnpm test`, `pnpm test:opml`, `pnpm build`, `pnpm format`, `pnpm format:check`, `pnpm format:md`, `pnpm lint`, `pnpm lint:md`), but they are not exact equivalents: the pnpm `format`, `format:check`, and `lint` scripts cover Biome only, while the mise tasks also run the Markdown gates, so add `pnpm format:md` / `pnpm lint:md` to match mise. There is no single pnpm `ci` script; the pnpm equivalent of `mise run ci` is the seven-script sequence listed under Quality Gates in `AGENTS.md`.
 
 ## Reference
 

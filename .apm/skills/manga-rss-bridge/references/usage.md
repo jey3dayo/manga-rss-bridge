@@ -78,6 +78,10 @@ mise run check
 mise run ci
 ```
 
+`mise run ci` also covers the format and lint gates; see the Scripts section
+of the repository README for the full command list, the install prerequisite,
+and the macOS workaround.
+
 ## Policy
 
 This is an unofficial bridge for personal self-hosted use. It must not bypass authentication, paid content, DRM, or access controls. It should only read publicly available work or episode metadata, and users should set reasonable fetch intervals.

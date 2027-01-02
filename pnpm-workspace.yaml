@@ -1,7 +1,5 @@
 verifyDepsBeforeRun: error
 allowBuilds:
   esbuild: true
-onlyBuiltDependencies:
-  - esbuild
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
